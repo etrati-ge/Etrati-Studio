@@ -68,7 +68,13 @@ class ConversionTests(TestCase):
         conversion = Conversion.objects.get(pk=data["id"])
         self.assertEqual(conversion.book["version"], 1)
         self.assertIsNone(conversion.book["cover"])
+        self.assertEqual(conversion.book["metadata"]["publisher"], "ელექტრონული ბიბლიოთეკა „ეტრატი“")
 
+    @override_settings(PUBLISHER=None)
+    def test_a_new_book_may_start_without_a_publisher(self):
+        data = self.client.post("/api/convert/", {"pdf": upload()}).json()
+
+        self.assertIsNone(Conversion.objects.get(pk=data["id"]).book["metadata"]["publisher"])
 
     def test_a_book_that_cant_be_read_fails(self):
         with mock.patch("converter.isolated.read_book", side_effect=ConvertError("no text in this PDF")):

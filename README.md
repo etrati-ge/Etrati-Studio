@@ -28,6 +28,7 @@ make dev           # Django on :8000 and React on :3000; open http://localhost:3
 | Setting | What it is |
 | --- | --- |
 | `PDF2EPUB_SOURCE` | Where `make install-engine` installs PDF2EPUB from: a folder (installed editable, so changes there show up at once) or anything pip installs, such as a release tag |
+| `PUBLISHER` | The publisher every new book starts with, shown at the foot of its title page, `ელექტრონული ბიბლიოთეკა „ეტრატი“` if left out, none if empty |
 | `MAX_PDF_SIZE_MB`, `MAX_PDF_PAGES` | The largest PDF the converter takes: 500 MB and 5000 pages if left out |
 
 ## Contributing

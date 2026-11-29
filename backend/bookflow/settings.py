@@ -46,6 +46,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 MAX_PDF_SIZE_MB = int(os.getenv("MAX_PDF_SIZE_MB", "500"))
 MAX_PDF_PAGES = int(os.getenv("MAX_PDF_PAGES", "5000"))
 
+# The publisher every new book starts with; PUBLISHER= (empty) for none
+PUBLISHER = os.getenv("PUBLISHER", "ელექტრონული ბიბლიოთეკა „ეტრატი“").strip() or None
+
 # A long book's text, as the editor saves it, is over Django's 2.5 MB default.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 200 * 1024 * 1024
 

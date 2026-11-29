@@ -64,6 +64,8 @@ def read(pk) -> None:
         else:
             if cover:
                 conversion.cover.save("cover.jpg", ContentFile(cover), save=False)
+            if settings.PUBLISHER:
+                data["metadata"]["publisher"] = settings.PUBLISHER
             conversion.book = data
             conversion.status = "ready"
             conversion.step = len(READING_STEPS) - 1
