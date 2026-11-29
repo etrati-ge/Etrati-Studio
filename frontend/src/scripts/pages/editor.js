@@ -273,7 +273,10 @@ function Editor() {
     );
 }
 
-// Title, author, language and cover.
+// Optional details a person fills in; the EPUB leaves out the empty ones.
+const DETAILS = ['translator', 'date', 'publisher', 'source', 'rights', 'description'];
+
+// Title, author, language, the details and cover.
 function BookDetails({ t, id, book, coverUrl, setCoverUrl, setBook }) {
     const metadata = book.metadata;
     const set = (field, value) => setBook((old) => ({ ...old, metadata: { ...old.metadata, [field]: value } }));
@@ -338,6 +341,22 @@ function BookDetails({ t, id, book, coverUrl, setCoverUrl, setBook }) {
                     <option key={ code } value={ code }>{ t.languages[code] ? `${t.languages[code]} (${code})` : code }</option>
                 )) }
             </select>
+            { DETAILS.map((field) => {
+                const Input = field === 'description' ? 'textarea' : 'input';
+                return (
+                    <div key={ field }>
+                        <label className="form-label small fw-medium mb-1 mt-2" htmlFor={ `bf-${field}` }>{ t.editor.details[field] }</label>
+                        <Input
+                            id={ `bf-${field}` }
+                            className="form-control form-control-sm"
+                            rows={ field === 'description' ? 3 : undefined }
+                            value={ metadata[field] || '' }
+                            placeholder={ t.editor.detailPlaceholders[field] }
+                            onChange={ (e) => set(field, e.target.value || null) }
+                        />
+                    </div>
+                );
+            }) }
         </section>
     );
 }

@@ -117,6 +117,19 @@ test('a change is saved after a moment', async () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'));
 });
 
+test('the optional details are saved, and an emptied one as nothing', async () => {
+    const saves = mockApi();
+    await renderEditor();
+
+    fireEvent.change(screen.getByLabelText('Translator'), { target: { value: 'Niko' } });
+    await waitFor(() => expect(saves).toHaveLength(1));
+    expect(saves[0].metadata.translator).toBe('Niko');
+
+    fireEvent.change(screen.getByLabelText('Translator'), { target: { value: '' } });
+    await waitFor(() => expect(saves).toHaveLength(2));
+    expect(saves[1].metadata.translator).toBeNull();
+});
+
 test('a picture shows, and is saved without its image', async () => {
     const picture = { type: 'picture', id: 'p1', page: 2, role: 'body', include: true, data: '/9ggcGljdHVyZQ==', width: 30, height: 20 };
     const blocks = [...BOOK.blocks.slice(0, 3), picture, ...BOOK.blocks.slice(3)];

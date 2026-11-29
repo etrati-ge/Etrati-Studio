@@ -174,6 +174,17 @@ class EditorTests(TestCase):
         self.assertEqual(response.json()["problems"], [])
         self.assertEqual(self.get_book()["metadata"]["title"], "A New Title")
 
+    def test_the_details_are_saved_and_a_bad_year_is_a_problem(self):
+        book = self.get_book()
+        book["metadata"].update(translator="Niko", date="c. 1884")
+
+        response = self.put_book(book)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["problems"]), 1)
+        self.assertIn("date", response.json()["problems"][0])
+        self.assertEqual(self.get_book()["metadata"]["translator"], "Niko")
+
     def add_picture(self, data="/9ggcGljdHVyZQ=="):
         """A picture block after the first block, as the server saved it."""
         conversion = Conversion.objects.get(pk=self.id)

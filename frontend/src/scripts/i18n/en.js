@@ -112,6 +112,22 @@ const en = {
         author: 'Author',
         authorPlaceholder: 'Not in the PDF',
         language: 'Language',
+        details: {
+            translator: 'Translator',
+            date: 'Year written',
+            publisher: 'Publisher',
+            source: 'Source',
+            rights: 'Rights',
+            description: 'Description',
+        },
+        detailPlaceholders: {
+            translator: 'If translated',
+            date: 'e.g. 1884 or 1884-05',
+            publisher: 'Who publishes this EPUB',
+            source: 'The edition the text follows',
+            rights: 'e.g. Public domain',
+            description: 'A few lines about the book',
+        },
         inEpub: 'In the EPUB',
         roles: {
             contents: 'Printed contents',

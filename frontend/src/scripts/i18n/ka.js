@@ -112,6 +112,22 @@ const ka = {
         author: 'ავტორი',
         authorPlaceholder: 'PDF-ში არ არის',
         language: 'ენა',
+        details: {
+            translator: 'მთარგმნელი',
+            date: 'დაწერის წელი',
+            publisher: 'გამომცემელი',
+            source: 'წყარო',
+            rights: 'უფლებები',
+            description: 'აღწერა',
+        },
+        detailPlaceholders: {
+            translator: 'თუ თარგმანია',
+            date: 'მაგ. 1884 ან 1884-05',
+            publisher: 'ვინ გამოსცემს ამ EPUB-ს',
+            source: 'რომელ გამოცემას მიჰყვება ტექსტი',
+            rights: 'მაგ. საჯარო საკუთრება',
+            description: 'რამდენიმე სიტყვა წიგნზე',
+        },
         inEpub: 'EPUB-ში',
         roles: {
             contents: 'დაბეჭდილი სარჩევი',
