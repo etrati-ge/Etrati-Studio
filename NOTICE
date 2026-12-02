@@ -1,4 +1,4 @@
-Bookflow
+Etrati Studio
 Copyright (C) 2026 Andria Beridze
 
 This program is free software: you can redistribute it and/or modify it under the
@@ -18,11 +18,11 @@ service that lets users interact with such a work over a network, must preserve
 this attribution and display it where the work's users can see it, such as in its
 Appropriate Legal Notices, an "About" page or a footer:
 
-    Based on Bookflow by Andria Beridze (https://github.com/andriaberi-web/Bookflow)
+    Based on Etrati Studio by Andria Beridze (https://github.com/etrati-ge/Etrati-Studio)
 
 Booksmith
 --------
 
-Bookflow converts books with Booksmith (https://github.com/andriaberi/Booksmith), also
+Etrati Studio converts books with Booksmith (https://github.com/andriaberi/Booksmith), also
 under the GNU AGPL, version 3 or later, with its own attribution term; the site's
 footer shows it.

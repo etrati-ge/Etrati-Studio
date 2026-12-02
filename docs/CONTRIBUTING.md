@@ -1,12 +1,12 @@
-# Contributing to Bookflow
+# Contributing to Etrati Studio
 
-Thank you for helping. Bookflow is under the GNU AGPL, version 3 or later (see
+Thank you for helping. Etrati Studio is under the GNU AGPL, version 3 or later (see
 [LICENSE](../LICENSE) and [NOTICE](../NOTICE)), and so is every contribution to it.
 Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Sign off your commits
 
-Bookflow uses the [Developer Certificate of Origin](https://developercertificate.org/) (DCO)
+Etrati Studio uses the [Developer Certificate of Origin](https://developercertificate.org/) (DCO)
 instead of a contributor license agreement. By signing off a commit you certify the
 following:
 

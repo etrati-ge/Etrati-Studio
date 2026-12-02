@@ -1,4 +1,4 @@
-"""The one place Bookflow talks to Booksmith."""
+"""The one place Etrati Studio talks to Booksmith."""
 
 import io
 import logging

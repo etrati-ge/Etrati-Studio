@@ -1,6 +1,6 @@
-# Bookflow
+# Etrati Studio
 
-Bookflow turns PDF books into EPUBs that read like real books. It's a Django + React app,
+Etrati Studio turns PDF books into EPUBs that read like real books. It's a Django + React app,
 run on your own computer, on [Booksmith](https://github.com/andriaberi/Booksmith), the
 engine that finds a book's chapters, paragraphs, notes, pictures and cover. It's in
 English and Georgian, in light and dark.
@@ -41,8 +41,8 @@ and the [code of conduct](docs/CODE_OF_CONDUCT.md).
 ## License
 
 [GNU AGPL-3.0](LICENSE) or later, © 2026 Andria Beridze, with one added term (see
-[NOTICE](NOTICE)): anything built on Bookflow must show its users this credit:
+[NOTICE](NOTICE)): anything built on Etrati Studio must show its users this credit:
 
-> Based on Bookflow by Andria Beridze (https://github.com/andriaberi-web/Bookflow)
+> Based on Etrati Studio by Andria Beridze (https://github.com/etrati-ge/Etrati-Studio)
 
 Booksmith, the engine, is AGPL too, with its own credit.

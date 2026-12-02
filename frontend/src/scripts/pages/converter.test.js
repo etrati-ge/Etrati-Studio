@@ -78,7 +78,7 @@ test('a failed reading says so, with the reason', async () => {
     });
     await renderAt(`/convert/${ID}`);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Bookflow couldn’t read this book.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Etrati Studio couldn’t read this book.');
     expect(screen.getByRole('alert')).toHaveTextContent('no text in the PDF');
 });
 

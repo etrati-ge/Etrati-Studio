@@ -1,7 +1,7 @@
-# Bookflow is a site, not a package to install: this describes it, and backend/requirements.txt
+# Etrati Studio is a site, not a package to install: this describes it, and backend/requirements.txt
 # lists what it needs.
 [project]
-name = "bookflow"
+name = "etrati-studio"
 version = "1.0.0"
 description = "Turns PDF books into EPUBs that read like real books"
 readme = "README.md"

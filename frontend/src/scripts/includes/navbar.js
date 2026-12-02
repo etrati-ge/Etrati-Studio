@@ -11,7 +11,7 @@ function Navbar() {
             <nav className="container bf-navbar-inner" aria-label="Main">
                 <Link to="/convert" className="bf-brand">
                     <span className="bf-brand-mark"><LogoMark size={ 18 } /></span>
-                    Bookflow
+                    Etrati Studio
                 </Link>
                 <button type="button" className="bf-icon-btn ms-auto" aria-label={ dark ? t.nav.toLight : t.nav.toDark } onClick={ toggleTheme }>
                     { dark ? <Sun size={ 18 } /> : <Moon size={ 18 } /> }

@@ -14,7 +14,7 @@ from booksmith import Book, ConvertError
 from . import cleanup, engine, isolated
 from .models import Conversion
 
-MEDIA = tempfile.mkdtemp(prefix="bookflow-test-media-")
+MEDIA = tempfile.mkdtemp(prefix="etrati-studio-test-media-")
 
 PARAGRAPH = (
     "It was a quiet evening in the village, and the lamps were being lit one by one "

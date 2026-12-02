@@ -129,7 +129,7 @@ function Steps({ t, step }) {
     );
 }
 
-// What Bookflow found: the title and author, and how many chapters, paragraphs and notes.
+// What Etrati Studio found: the title and author, and how many chapters, paragraphs and notes.
 function Summary({ t, book }) {
     const counts = [
         [book.headings, t.reading.chapters],
