@@ -118,12 +118,13 @@ export function pageUrl(id, number, width = 700) {
     return `/api/convert/${id}/pages/${number}.png?width=${width}`;
 }
 
-// The book as an EPUB file, and the name to save it under.
-export async function getEpub(id) {
-    const response = await request(`/api/convert/${id}/epub`);
+// The book as a file to save ('epub', or 'json' for the whole book data), and the name
+// to save it under.
+export async function getBookFile(id, format) {
+    const response = await request(`/api/convert/${id}/${format}`);
     const disposition = response.headers.get('Content-Disposition') || '';
     const match = disposition.match(/filename\*=UTF-8''([^;]+)/);
-    return { blob: await response.blob(), filename: match ? decodeURIComponent(match[1]) : 'book.epub' };
+    return { blob: await response.blob(), filename: match ? decodeURIComponent(match[1]) : `book.${format}` };
 }
 
 // Replaces the cover with an image file; answers with the new cover's address.

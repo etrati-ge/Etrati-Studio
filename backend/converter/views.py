@@ -157,9 +157,22 @@ def epub(request, conversion):
         data = engine.epub_of(conversion)
     except ConvertError as e:
         return error("problems", str(e))
+    return _attachment(HttpResponse(data, content_type="application/epub+zip"), conversion, "epub")
+
+
+@require_GET
+@_ready
+def book_json(request, conversion):
+    """The whole book as booksmith's JSON, cover and pictures included, to keep. Offered
+    even while the book has problems, since it's the work so far."""
+    data = engine.book_of(conversion).to_dict()
+    return _attachment(JsonResponse(data, json_dumps_params={"ensure_ascii": False}), conversion, "json")
+
+
+def _attachment(response, conversion: Conversion, extension: str):
+    """The response as a file to save, named after the book's title."""
     title = (conversion.book["metadata"].get("title") or conversion.name).strip() or "book"
-    response = HttpResponse(data, content_type="application/epub+zip")
-    response["Content-Disposition"] = f"attachment; filename*=UTF-8''{quote(f'{title}.epub')}"
+    response["Content-Disposition"] = f"attachment; filename*=UTF-8''{quote(f'{title}.{extension}')}"
     return response
 
 

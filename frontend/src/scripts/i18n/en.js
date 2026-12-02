@@ -71,6 +71,7 @@ const en = {
         unsaved: 'Not saved — retrying',
         another: 'Convert another',
         download: 'Download EPUB',
+        downloadJson: 'Download JSON',
         downloading: 'Preparing…',
         problemsTitle: 'Fix these before downloading:',
         book: 'Book',

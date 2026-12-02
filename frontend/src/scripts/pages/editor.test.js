@@ -172,6 +172,7 @@ test('problems keep the EPUB from being downloaded', async () => {
 
     expect(await screen.findByText('no block is included, so there is nothing to write')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download EPUB' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Download JSON' })).toBeEnabled();
 });
 
 test('leave out all leaves out the whole section at once', async () => {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { errorCode, getBook, getEpub, getPreviewPage, getPreviewUrl, pageUrl, removeCover, saveBook, uploadCover } from '../helpers/api';
+import { errorCode, getBook, getBookFile, getPreviewPage, getPreviewUrl, pageUrl, removeCover, saveBook, uploadCover } from '../helpers/api';
 import {
     headingText, joinBlocks, levelAt, newHeading, pageRange, roleCounts, sectionOf, sectionsOf,
     splitBlock, styledRuns, toHeading, toText, withBlock, withBlocks,
@@ -182,13 +182,13 @@ function Editor() {
         },
     };
 
-    async function download() {
+    async function download(format) {
         setDownloadError('');
         setDownloading(true);
         try {
             await save();
             await pending.current;
-            const { blob, filename } = await getEpub(id);
+            const { blob, filename } = await getBookFile(id, format);
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
             link.download = filename;
@@ -215,7 +215,10 @@ function Editor() {
                 </div>
                 <div className="bf-editor-actions">
                     <Link to="/convert" className="btn btn-ghost bf-another">{ t.editor.another }</Link>
-                    <button type="button" className="btn btn-cobalt bf-download" onClick={ download } disabled={ downloading || problems.length > 0 }>
+                    <button type="button" className="btn btn-ghost bf-download-json" onClick={ () => download('json') } disabled={ downloading }>
+                        { t.editor.downloadJson }
+                    </button>
+                    <button type="button" className="btn btn-cobalt bf-download" onClick={ () => download('epub') } disabled={ downloading || problems.length > 0 }>
                         { downloading ? t.editor.downloading : t.editor.download }
                     </button>
                 </div>

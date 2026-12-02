@@ -71,6 +71,7 @@ const ka = {
         unsaved: 'არ შეინახა — ვცდით თავიდან',
         another: 'სხვა ფაილის გადაყვანა',
         download: 'EPUB-ის ჩამოტვირთვა',
+        downloadJson: 'JSON-ის ჩამოტვირთვა',
         downloading: 'მზადდება…',
         problemsTitle: 'ჩამოტვირთვამდე გაასწორე:',
         book: 'წიგნი',

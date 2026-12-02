@@ -2,13 +2,14 @@ import shutil
 import tempfile
 from pathlib import Path
 from unittest import mock
+from urllib.parse import quote
 
 import booksmith
 import pymupdf
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from booksmith import ConvertError
+from booksmith import Book, ConvertError
 
 from . import cleanup, engine, isolated
 from .models import Conversion
@@ -255,6 +256,21 @@ class EditorTests(TestCase):
         self.assertEqual(response["Content-Type"], "application/epub+zip")
         self.assertIn("%C3%9Cn%C3%AFcode%20Title.epub", response["Content-Disposition"])
         self.assertEqual(response.content[:2], b"PK")
+
+    def test_the_json_downloads_whole_even_with_problems(self):
+        book = self.get_book()
+        book["metadata"]["title"] = "ოთარაანთ ქვრივი"
+        for block in book["blocks"]:
+            block["include"] = False
+        self.put_book(book)
+
+        response = self.client.get(f"/api/convert/{self.id}/json")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(quote("ოთარაანთ ქვრივი.json"), response["Content-Disposition"])
+        data = response.json()
+        self.assertEqual(data["metadata"]["title"], "ოთარაანთ ქვრივი")
+        self.assertEqual(Book.from_dict(data).metadata.title, "ოთარაანთ ქვრივი")
 
     def test_a_page_of_the_pdf_comes_as_an_image(self):
         response = self.client.get(f"/api/convert/{self.id}/pages/1.png?width=300")
