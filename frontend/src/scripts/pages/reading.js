@@ -101,7 +101,7 @@ function Reading() {
     );
 }
 
-// pdf2epub's three reading steps: done, running or still to come.
+// booksmith's three reading steps: done, running or still to come.
 function Steps({ t, step }) {
     const steps = t.reading.steps;
     return (

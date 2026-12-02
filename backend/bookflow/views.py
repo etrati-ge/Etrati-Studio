@@ -1,4 +1,4 @@
-import pdf2epub
+import booksmith
 from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
@@ -14,4 +14,4 @@ def csrf(request):
 # The version of the engine actually installed, for the footer.
 @require_GET
 def info(request):
-    return JsonResponse({"engine": pdf2epub.__version__})
+    return JsonResponse({"engine": booksmith.__version__})

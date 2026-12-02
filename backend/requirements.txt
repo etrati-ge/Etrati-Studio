@@ -1,4 +1,4 @@
-# PDF2EPUB, the conversion engine, is installed by `make install-engine` from
-# PDF2EPUB_SOURCE in backend/.env.
+# Booksmith, the conversion engine, is installed by `make install-engine` from
+# BOOKSMITH_SOURCE in backend/.env.
 Django==6.0.9
 python-dotenv==1.2.4

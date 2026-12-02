@@ -1,7 +1,7 @@
 # Bookflow
 
 Bookflow turns PDF books into EPUBs that read like real books. It's a Django + React app,
-run on your own computer, on [PDF2EPUB](https://github.com/andriaberi/PDF2EPUB), the
+run on your own computer, on [Booksmith](https://github.com/andriaberi/Booksmith), the
 engine that finds a book's chapters, paragraphs, notes, pictures and cover. It's in
 English and Georgian, in light and dark.
 
@@ -27,7 +27,7 @@ make dev           # Django on :8000 and React on :3000; open http://localhost:3
 
 | Setting | What it is |
 | --- | --- |
-| `PDF2EPUB_SOURCE` | Where `make install-engine` installs PDF2EPUB from: a folder (installed editable, so changes there show up at once) or anything pip installs, such as a release tag |
+| `BOOKSMITH_SOURCE` | Where `make install-engine` installs Booksmith from: a folder (installed editable, so changes there show up at once) or anything pip installs, such as a release tag |
 | `PUBLISHER` | The publisher every new book starts with, shown at the foot of its title page, `ელექტრონული ბიბლიოთეკა „ეტრატი“` if left out, none if empty |
 | `MAX_PDF_SIZE_MB`, `MAX_PDF_PAGES` | The largest PDF the converter takes: 500 MB and 5000 pages if left out |
 
@@ -45,4 +45,4 @@ and the [code of conduct](docs/CODE_OF_CONDUCT.md).
 
 > Based on Bookflow by Andria Beridze (https://github.com/andriaberi-web/Bookflow)
 
-PDF2EPUB, the engine, is AGPL too, with its own credit.
+Booksmith, the engine, is AGPL too, with its own credit.

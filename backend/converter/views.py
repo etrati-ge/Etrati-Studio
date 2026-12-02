@@ -8,7 +8,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
-from pdf2epub import ConvertError
+from booksmith import ConvertError
 
 from . import cleanup, engine
 from .models import Conversion

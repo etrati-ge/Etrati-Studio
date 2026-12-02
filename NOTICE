@@ -20,9 +20,9 @@ Appropriate Legal Notices, an "About" page or a footer:
 
     Based on Bookflow by Andria Beridze (https://github.com/andriaberi-web/Bookflow)
 
-PDF2EPUB
+Booksmith
 --------
 
-Bookflow converts books with PDF2EPUB (https://github.com/andriaberi/PDF2EPUB), also
+Bookflow converts books with Booksmith (https://github.com/andriaberi/Booksmith), also
 under the GNU AGPL, version 3 or later, with its own attribution term; the site's
 footer shows it.

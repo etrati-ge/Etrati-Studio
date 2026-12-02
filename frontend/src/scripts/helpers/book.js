@@ -1,4 +1,4 @@
-// Working with pdf2epub's book data (Book.to_dict()): its blocks in reading order,
+// Working with booksmith's book data (Book.to_dict()): its blocks in reading order,
 // each heading starting a section.
 
 // The sections of the book: { start, end } ranges of block indexes, end excluded, each
@@ -133,7 +133,7 @@ export function withBlocks(book, start, end, blocks) {
     return { ...book, blocks: [...book.blocks.slice(0, start), ...blocks, ...book.blocks.slice(end)] };
 }
 
-// The text's runs between pdf2epub's <i> and <b> tags, each with its style. A tag an
+// The text's runs between booksmith's <i> and <b> tags, each with its style. A tag an
 // edit leaves open runs to the end, and one closing nothing is ignored.
 export function styledRuns(text) {
     const runs = [];

@@ -10,11 +10,11 @@ MANAGE := $(PYTHON) $(BACKEND_DIR)/manage.py
 
 NPX_BIN := $(FRONTEND_DIR)/node_modules/.bin
 
-# The conversion engine. backend/.env sets PDF2EPUB_SOURCE: a folder (installed
+# The conversion engine. backend/.env sets BOOKSMITH_SOURCE: a folder (installed
 # editable, so changes there show up right away) or anything pip installs, such as a
 # git tag. Without it, the pinned release is used.
 -include $(BACKEND_DIR)/.env
-PDF2EPUB_SOURCE ?= git+https://github.com/andriaberi/PDF2EPUB.git@v1.2.0
+BOOKSMITH_SOURCE ?= git+https://github.com/andriaberi/Booksmith.git@v2.0.0
 
 # PHONY targets
 .PHONY: help install install-backend install-engine install-frontend \
@@ -26,7 +26,7 @@ help:
 	@echo ""
 	@echo "Setup:"
 	@echo "  make install -------> Create .venv, install backend + frontend dependencies"
-	@echo "  make install-engine > Install PDF2EPUB from PDF2EPUB_SOURCE in backend/.env"
+	@echo "  make install-engine > Install Booksmith from BOOKSMITH_SOURCE in backend/.env"
 	@echo ""
 	@echo "Development:"
 	@echo "  make dev -----------> Run Django and React together"
@@ -58,13 +58,13 @@ install-backend:
 
 install-engine:
 	@# A folder's version comes from its git tags, which CI makes on GitHub, so fetch them first.
-	@if [ -d "$(PDF2EPUB_SOURCE)" ]; then \
-		git -C "$(PDF2EPUB_SOURCE)" fetch -q --tags || echo "Couldn't fetch PDF2EPUB's tags; its version may be out of date"; \
-		$(PYTHON) -m pip install -q -e "$(PDF2EPUB_SOURCE)"; \
+	@if [ -d "$(BOOKSMITH_SOURCE)" ]; then \
+		git -C "$(BOOKSMITH_SOURCE)" fetch -q --tags || echo "Couldn't fetch Booksmith's tags; its version may be out of date"; \
+		$(PYTHON) -m pip install -q -e "$(BOOKSMITH_SOURCE)"; \
 	else \
-		$(PYTHON) -m pip install -q "$(PDF2EPUB_SOURCE)"; \
+		$(PYTHON) -m pip install -q "$(BOOKSMITH_SOURCE)"; \
 	fi
-	@$(PYTHON) -c "import pdf2epub; print('PDF2EPUB', pdf2epub.__version__, 'from', pdf2epub.__file__)"
+	@$(PYTHON) -c "import booksmith; print('Booksmith', booksmith.__version__, 'from', booksmith.__file__)"
 
 install-frontend:
 	cd $(FRONTEND_DIR) && npm install

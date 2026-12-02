@@ -1,4 +1,4 @@
-"""The one place Bookflow talks to PDF2EPUB."""
+"""The one place Bookflow talks to Booksmith."""
 
 import io
 import logging
@@ -10,10 +10,10 @@ from pathlib import Path
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import connection
-from pdf2epub import STEPS, Book, ConvertError, HeadingBlock, write_book
-from pdf2epub.book import GIVEN_COVER, NO_COVER
-from pdf2epub.cover import load_cover
-from pdf2epub.epub.writer import split_long
+from booksmith import STEPS, Book, ConvertError, HeadingBlock, write_book
+from booksmith.book import GIVEN_COVER, NO_COVER
+from booksmith.cover import load_cover
+from booksmith.epub.writer import split_long
 
 from . import isolated
 from .models import Conversion

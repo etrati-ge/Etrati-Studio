@@ -28,11 +28,11 @@ class Conversion(models.Model):
     pages  = models.PositiveIntegerField()
 
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="reading")
-    # Which of pdf2epub's reading steps is running, from 0
+    # Which of booksmith's reading steps is running, from 0
     step   = models.PositiveSmallIntegerField(default=0)
     error  = models.TextField(blank=True)
 
-    # The book as pdf2epub's Book.to_dict() gives it, without the cover image
+    # The book as booksmith's Book.to_dict() gives it, without the cover image
     book   = models.JSONField(null=True, blank=True)
     cover  = models.FileField(upload_to=cover_path, blank=True)
 

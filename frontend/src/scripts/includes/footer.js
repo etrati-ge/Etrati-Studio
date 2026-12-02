@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getInfo } from '../helpers/api';
 import { useSettings } from '../helpers/settings';
 
-const ENGINE_URL = 'https://github.com/andriaberi/PDF2EPUB';
+const ENGINE_URL = 'https://github.com/andriaberi/Booksmith';
 
 function Footer() {
     const { t } = useSettings();
@@ -16,7 +16,7 @@ function Footer() {
     return (
         <footer className="bf-footer">
             <div className="container bf-footer-inner small">
-                { t.footer.uses } <a href={ ENGINE_URL }>PDF2EPUB</a>{ engine && ` ${engine}` }
+                { t.footer.uses } <a href={ ENGINE_URL }>Booksmith</a>{ engine && ` ${engine}` }
             </div>
         </footer>
     );

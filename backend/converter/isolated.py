@@ -13,10 +13,10 @@ import signal
 import time
 from dataclasses import dataclass
 
-import pdf2epub
+import booksmith
 import pymupdf
-from pdf2epub import ConvertError, Options
-from pdf2epub.cover import load_cover
+from booksmith import ConvertError, Options
+from booksmith.cover import load_cover
 
 
 class LimitError(ConvertError):
@@ -34,7 +34,7 @@ class Limits:
     seconds: float
 
 
-# Processes are forked from a server started once, with PyMuPDF and PDF2EPUB already
+# Processes are forked from a server started once, with PyMuPDF and Booksmith already
 # imported, so each starts in milliseconds and none inherits the worker's threads.
 _context = multiprocessing.get_context("forkserver")
 _context.set_forkserver_preload([__name__])
@@ -109,7 +109,7 @@ def _run(task, args, limits: Limits, on_step=None):
 # The tasks, run in the new process; each is passed the pipe to report steps on.
 
 def _read_book(conn, path: str) -> tuple[dict, bytes | None]:
-    book = pdf2epub.read_book(Options(pdf=path), lambda step: conn.send(("step", step)))
+    book = booksmith.read_book(Options(pdf=path), lambda step: conn.send(("step", step)))
     data = book.to_dict()
     data["cover"] = None  # sent apart, as the image itself
     return data, book.cover.data if book.cover else None
@@ -130,7 +130,7 @@ def _render_page(conn, path: str, number: int, width: int, max_pixels: int) -> b
             rect = doc[number - 1].rect
             if rect.width > 0 and rect.height > 0:
                 width = min(width, max(1, int(math.sqrt(max_pixels * rect.width / rect.height))))
-    return pdf2epub.render_page(path, number, width)
+    return booksmith.render_page(path, number, width)
 
 
 def _cover(conn, image: bytes) -> bytes:

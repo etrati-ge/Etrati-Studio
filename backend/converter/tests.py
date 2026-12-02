@@ -3,12 +3,12 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
-import pdf2epub
+import booksmith
 import pymupdf
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.utils import timezone
-from pdf2epub import ConvertError
+from booksmith import ConvertError
 
 from . import cleanup, engine, isolated
 from .models import Conversion
@@ -143,7 +143,7 @@ class ConversionTests(TestCase):
         self.assertEqual(response.status_code, 405)
 
     def test_info_gives_the_installed_engine_version(self):
-        self.assertEqual(self.client.get("/api/info").json(), {"engine": pdf2epub.__version__})
+        self.assertEqual(self.client.get("/api/info").json(), {"engine": booksmith.__version__})
 
     def test_csrf_endpoint_sets_the_cookie(self):
         response = self.client.get("/api/csrf")
