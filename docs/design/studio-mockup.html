@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etrati Studio, design mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+Georgian:wght@400;500;600&family=Noto+Serif+Georgian:wght@400;500;700;800&display=swap">
+<style>
+/*
+  Direction: a scriptorium. ეტრატი is parchment; the Studio is where books are copied.
+  The one bold thing: each book is marked by a cinnabar Asomtavruli initial, the way
+  Georgian manuscripts rubricated their openings. Colours are manuscript pigments and
+  each one means something: cinnabar = needs you / blocked, verdigris = free / done,
+  ochre = waiting / in progress, lapis = actions. Everything else stays quiet.
+*/
+:root {
+  --vellum: #eceee8;      /* app ground: cool, not cream */
+  --leaf: #fbfcfa;        /* surfaces */
+  --page: #fdfcf8;        /* book text */
+  --ink: #1a1e27;
+  --gall: #5f6168;        /* secondary text */
+  --rule: #d6d9d1;
+  --rule-soft: #e4e6e0;
+  --cinnabar: #b0281f;
+  --cinnabar-wash: #f6e3e0;
+  --verdigris: #2e6e60;
+  --verdigris-wash: #dfece7;
+  --ochre: #946410;
+  --ochre-wash: #f3ead6;
+  --lapis: #2d4b8e;
+  --lapis-wash: #e1e7f3;
+  --on-ink: #ffffff;       /* text on ink buttons */
+  --hover: #f4f6f1;
+  --field: #ffffff;
+  --rail-hover: #e3e6df;
+  --source: #dfe2db;
+  --scan: #fffefa;
+  --scan-text: #3a3a3a;
+  --later-text: #5b3f08;
+  --was-text: #7a2a24;
+  --now-text: #1f4d43;
+  --free-edge: #b9d6cc;
+  --shadow: rgba(26,30,39,.10);
+  --ui: 'Instrument Sans', 'Noto Sans Georgian', system-ui, sans-serif;
+  --book: 'Noto Serif Georgian', Georgia, serif;
+  --r: 6px;
+  color-scheme: light;
+}
+/* Dark: the same pigments, lifted to read on a dark ground */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --vellum: #14161b; --leaf: #1b1e24; --page: #1e1f24; --ink: #e9e7e1; --gall: #9c9fa7;
+  --rule: #2f323a; --rule-soft: #262930;
+  --cinnabar: #e7705f; --cinnabar-wash: #3a2020; --verdigris: #6cbca7; --verdigris-wash: #1b3029;
+  --ochre: #dcab4d; --ochre-wash: #362b15; --lapis: #9db3ef; --lapis-wash: #222c45;
+  --on-ink: #14161b; --hover: #20232a; --field: #15171c; --rail-hover: #22252c;
+  --source: #101114; --scan: #2a2b30; --scan-text: #d8d6d0; --later-text: #ecd6a6;
+  --was-text: #f0b3aa; --now-text: #b5e2d5; --free-edge: #2c4a40; --shadow: rgba(0,0,0,.4);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 15px/1.5 var(--ui); color: var(--ink); background: var(--vellum); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: var(--lapis); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Mockup switcher, not part of the design */
+.mock { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: flex; gap: 4px; flex-wrap: wrap;
+  max-width: 680px; justify-content: flex-end; background: rgba(26,30,39,.92); padding: 6px; border-radius: 10px; }
+.mock button { border: 0; background: none; color: #c9ccd4; font-size: 12px; padding: 4px 9px; border-radius: 6px; }
+.mock button.on { background: #fff; color: #1a1e27; }
+
+/* Initials: cinnabar Asomtavruli */
+.initial { font: 700 30px/1 var(--book); color: var(--cinnabar); width: 44px; height: 44px; display: grid; place-items: center;
+  border: 1px solid var(--rule); border-radius: var(--r); background: var(--leaf); flex: none; }
+.initial.big { font-size: 52px; width: 76px; height: 76px; }
+.initial.muted { color: var(--gall); }
+
+/* Top bar */
+.top { display: flex; align-items: center; gap: 18px; padding: 14px 28px; border-bottom: 1px solid var(--rule); background: var(--vellum); }
+.mark { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+.mark .initial { width: 32px; height: 32px; font-size: 22px; }
+.mark span { color: var(--gall); font-weight: 500; }
+.find { flex: 0 1 360px; display: flex; align-items: center; gap: 8px; background: var(--leaf); border: 1px solid var(--rule);
+  border-radius: var(--r); padding: 7px 12px; color: var(--gall); }
+.grow { flex: 1; }
+.btn { border: 1px solid var(--rule); background: var(--leaf); border-radius: var(--r); padding: 7px 14px; font-weight: 500; }
+.btn:hover { border-color: var(--gall); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.btn.primary:hover { opacity: .88; }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+  background: var(--cinnabar); color: var(--on-ink); font-size: 12px; font-weight: 600; margin-left: 6px; }
+
+.screen:not(.on) { display: none; }
+.screen.on { display: block; }
+.screen.on.book { display: grid; }
+
+.sections { display: flex; gap: 2px; }
+.sections button { border: 0; background: none; padding: 6px 12px; border-radius: var(--r); color: var(--gall); font-weight: 500; }
+.sections button:hover { color: var(--ink); }
+.sections button.on { color: var(--ink); background: var(--leaf); box-shadow: inset 0 0 0 1px var(--rule); }
+.theme { width: 38px; height: 36px; padding: 0; display: grid; place-items: center; }
+.moon { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset -4px -3px 0 0 var(--ink); transform: rotate(-20deg); }
+[data-theme="dark"] .moon { box-shadow: none; background: var(--ink); width: 12px; height: 12px;
+  outline: 2px dotted var(--ink); outline-offset: 2px; }
+
+/* ---------- Finished ---------- */
+.shelf { max-width: 1180px; margin: 0 auto; padding: 28px 28px 120px; }
+.shelf .greet { justify-content: space-between; }
+.shelfrow { display: grid; grid-template-columns: 22px 44px minmax(220px, 1fr) 150px 390px; gap: 18px; align-items: center;
+  padding: 12px 18px; border-top: 1px solid var(--rule-soft); }
+.shelfrow:first-child { border-top: 0; }
+.shelfrow.head { font-size: 13px; color: var(--gall); padding-top: 10px; padding-bottom: 10px; background: var(--vellum); }
+.box { width: 16px; height: 16px; border: 1.5px solid var(--gall); border-radius: 4px; }
+.box.on { background: var(--ink); border-color: var(--ink); position: relative; }
+.box.on::after { content: "✓"; position: absolute; inset: -3px 0 0 2px; color: var(--on-ink); font-size: 12px; font-weight: 700; }
+.state { font-size: 13px; }
+.state b { display: block; font-weight: 600; }
+.state.pub b { color: var(--verdigris); } .state.rdy b { color: var(--lapis); }
+.state small { color: var(--gall); }
+.files { display: flex; gap: 6px; justify-content: flex-end; }
+.file { white-space: nowrap; border: 1px solid var(--rule); background: var(--leaf); border-radius: var(--r); padding: 4px 10px; font-size: 13px; font-weight: 500; }
+.file:hover { border-color: var(--gall); }
+.file small { color: var(--gall); font-weight: 400; margin-left: 4px; }
+.selbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 14px; }
+.selbar .grow { flex: 1; }
+
+/* ---------- Register (home) ---------- */
+.register { max-width: 1180px; margin: 0 auto; padding: 28px 28px 120px; }
+.greet { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 18px; }
+.greet h1 { font: 700 30px/1.2 var(--book); margin: 0; letter-spacing: -.01em; }
+.greet p { margin: 4px 0 0; color: var(--gall); }
+.filters { display: flex; gap: 6px; margin-bottom: 14px; }
+.filters button { border: 1px solid var(--rule); background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--gall); }
+.filters button.on { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+
+.group { margin: 26px 0 8px; font-size: 13px; font-weight: 600; color: var(--gall); display: flex; gap: 8px; align-items: center; }
+.group::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+
+.rows { background: var(--leaf); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.row { display: grid; grid-template-columns: 44px minmax(200px, 1.3fr) 300px minmax(200px, 1fr) 90px; gap: 20px;
+  align-items: center; padding: 12px 18px; border-top: 1px solid var(--rule-soft); cursor: pointer; }
+.row:first-child { border-top: 0; }
+.row:hover { background: var(--hover); }
+.title b { font: 600 17px/1.3 var(--book); display: block; }
+.title small { color: var(--gall); font-size: 13px; }
+.no { color: var(--gall); font-variant-numeric: tabular-nums; font-size: 13px; margin-right: 6px; }
+
+/* The stage track: six stops, a real sequence */
+.track { display: grid; grid-template-columns: repeat(6, 1fr); position: relative; }
+.track::before { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; border-top: 2px solid var(--rule); }
+.stop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: transparent; }
+.stop i { width: 14px; height: 14px; border-radius: 50%; background: var(--leaf); border: 2px solid var(--rule); z-index: 1; }
+.stop.done i { background: var(--verdigris); border-color: var(--verdigris); }
+.stop.done::before { content: ""; position: absolute; top: 6px; left: -50%; right: 50%; border-top: 2px solid var(--verdigris); }
+.stop:first-child::before { display: none; }
+.stop.now i { background: var(--leaf); border-color: var(--ink); box-shadow: 0 0 0 3px var(--leaf), 0 0 0 4px var(--ink); }
+.stop.now { color: var(--ink); font-weight: 600; }
+.stop.blocked i { border-color: var(--cinnabar); background: var(--cinnabar); }
+.stop.blocked { color: var(--cinnabar); font-weight: 600; }
+.stop.wait i { border-color: var(--ochre); background: var(--ochre-wash); }
+.stop.wait { color: var(--ochre); font-weight: 600; }
+.stop.now::before, .stop.blocked::before, .stop.wait::before { content: ""; position: absolute; top: 6px; left: -50%; right: 50%; border-top: 2px solid var(--verdigris); }
+
+.next { font-size: 14px; }
+.next .who { color: var(--gall); font-size: 12px; display: block; }
+.next.you { color: var(--cinnabar); font-weight: 500; }
+.next.wait { color: var(--ochre); }
+.next.fine { color: var(--verdigris); }
+.when { color: var(--gall); font-size: 12px; text-align: right; }
+
+/* Inline new-book row */
+.newrow { display: none; background: var(--leaf); border: 1px solid var(--ink); border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+.newrow.on { display: grid; grid-template-columns: 220px 1fr; gap: 22px; }
+.drop { border: 1.5px dashed var(--gall); border-radius: 8px; display: grid; place-items: center; text-align: center;
+  padding: 14px; color: var(--gall); font-size: 13px; min-height: 170px; }
+.drop b { color: var(--ink); display: block; font-size: 14px; margin-bottom: 4px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.fields .wide { grid-column: 1 / -1; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.field { border: 1px solid var(--rule); border-radius: var(--r); padding: 7px 10px; background: var(--field); min-height: 36px; }
+.field.empty { color: #9a9ca3; }
+.field.geo { font-family: var(--book); }
+.hint { font-size: 12px; color: var(--gall); margin-top: 3px; }
+.newrow .end { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.newrow .end .hint { margin: 0 auto 0 0; }
+
+/* ---------- Book workspace ---------- */
+.book { display: grid; grid-template-columns: 250px 1fr; min-height: calc(100vh - 61px); }
+.rail { border-right: 1px solid var(--rule); padding: 22px 18px; background: var(--vellum); position: sticky; top: 0; align-self: start; height: calc(100vh - 61px); display: flex; flex-direction: column; }
+.back { font-size: 13px; color: var(--gall); margin-bottom: 18px; display: inline-block; }
+.who-book { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.who-book h2 { font: 700 21px/1.25 var(--book); margin: 0; }
+.who-book p { margin: 0; color: var(--gall); font-size: 13px; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; }
+.steps button { width: 100%; text-align: left; border: 0; background: none; border-radius: var(--r); padding: 8px 10px;
+  display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; }
+.steps button::before { content: counter(s); width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--rule);
+  display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--gall); background: var(--leaf); }
+.steps .done button::before { content: "✓"; background: var(--verdigris); border-color: var(--verdigris); color: var(--on-ink); }
+.steps button span { font-weight: 500; }
+.steps button small { display: block; color: var(--gall); font-size: 12px; font-weight: 400; }
+.steps button:hover { background: var(--rail-hover); }
+.steps button.on { background: var(--leaf); box-shadow: inset 0 0 0 1px var(--rule); }
+.steps button.on::before { border-color: var(--ink); color: var(--ink); }
+.saved { margin-top: auto; font-size: 12px; color: var(--verdigris); }
+
+.work { padding: 26px 32px 120px; }
+.work h1 { font: 700 26px/1.2 var(--book); margin: 0 0 4px; }
+.work .lede { color: var(--gall); margin: 0 0 22px; max-width: 62ch; }
+.sheet { background: var(--leaf); border: 1px solid var(--rule); border-radius: 10px; padding: 22px 24px; max-width: 760px; }
+
+/* Rights */
+.q { display: grid; grid-template-columns: 1fr 220px; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--rule-soft); }
+.q:first-child { border-top: 0; padding-top: 0; }
+.q p { margin: 0; } .q small { color: var(--gall); display: block; font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; justify-self: start; }
+.seg span { padding: 6px 14px; font-size: 14px; border-left: 1px solid var(--rule); background: var(--field); }
+.seg span:first-child { border-left: 0; }
+.seg span.on { background: var(--ink); color: var(--on-ink); }
+.q.off { opacity: .4; }
+.verdict { max-width: 760px; margin-top: 16px; border-radius: 10px; padding: 18px 22px; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+.verdict.free { background: var(--verdigris-wash); border: 1px solid var(--free-edge); }
+.verdict b { font: 700 20px var(--book); color: var(--verdigris); }
+.verdict p { margin: 0; grid-column: 2; }
+.verdict .seal { grid-row: span 2; width: 38px; height: 38px; border-radius: 50%; background: var(--verdigris); color: var(--on-ink); display: grid; place-items: center; font-size: 20px; }
+.others { max-width: 760px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font-size: 13px; }
+.others div { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 14px; background: var(--leaf); }
+.others b { display: block; }
+.others .red b { color: var(--cinnabar); } .others .amb b { color: var(--ochre); }
+
+/* Editor: three panes */
+.desk { display: grid; grid-template-columns: 250px minmax(0, 1fr) minmax(0, 1fr); height: calc(100vh - 61px); }
+.book.editing { grid-template-columns: 64px 1fr; }
+.book.editing .rail { padding: 18px 10px; align-items: center; }
+.book.editing .rail .who-book, .book.editing .rail .back, .book.editing .steps button div, .book.editing .saved { display: none; }
+.book.editing .steps button { grid-template-columns: 24px; justify-content: center; padding: 8px 0; }
+.book.editing .work { padding: 0; }
+.pane { overflow: auto; border-right: 1px solid var(--rule); }
+.pane:last-child { border-right: 0; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 9px 14px;
+  background: var(--vellum); border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--gall); }
+.bar b { color: var(--ink); }
+.switch { margin-left: auto; display: inline-flex; border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; }
+.switch span { padding: 2px 10px; background: var(--leaf); }
+.switch span.on { background: var(--ink); color: var(--on-ink); }
+.outline { background: var(--leaf); }
+.node { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 6px 14px; font-size: 14px; border-left: 3px solid transparent; }
+.node.l2 { padding-left: 30px; }
+.node.on { background: var(--lapis-wash); border-left-color: var(--lapis); font-weight: 600; }
+.node.out { color: #9a9ca3; }
+.node.out span:first-child { text-decoration: line-through; }
+.node em { font-style: normal; font-size: 12px; color: var(--gall); }
+.node.out em { color: var(--cinnabar); }
+.details { padding: 12px 14px 20px; border-top: 1px solid var(--rule); margin-top: 8px; }
+.details label { margin-top: 10px; }
+.select { display: flex; justify-content: space-between; }
+.page { background: var(--page); }
+.page .text { max-width: 33em; margin: 0 auto; padding: 34px 30px 80px; font: 17px/1.8 var(--book); }
+.page h3 { text-align: center; font: 700 22px var(--book); margin: 0 0 22px; }
+.page h3::first-letter { color: var(--cinnabar); }
+.page p { margin: 0 0 4px; text-indent: 1.5em; }
+.page p.sel { background: var(--lapis-wash); box-shadow: -10px 0 0 var(--lapis-wash), 10px 0 0 var(--lapis-wash); border-radius: 2px; }
+.page sup a { font: 600 11px var(--ui); color: var(--lapis); }
+.page .verse { margin: 14px 0 14px 3em; } .page .verse p { text-indent: 0; margin: 0; }
+.source { background: var(--source); }
+.scan { background: var(--scan); width: 84%; margin: 22px auto; aspect-ratio: 1 / 1.41; padding: 9% 10%; font: 11.5px/1.75 var(--book); color: var(--scan-text);
+  box-shadow: 0 1px 0 var(--rule), 0 8px 24px var(--shadow); }
+.scan .hl { background: rgba(45,75,142,.14); }
+.scan .pn { text-align: center; color: #999; margin-top: 14px; }
+.scan .fn { border-top: 1px solid #bbb; margin-top: 18px; padding-top: 4px; font-size: 9.5px; }
+
+/* Proofreading */
+.reading { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); height: calc(100vh - 61px - 49px); }
+.progress { display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 1px solid var(--rule); background: var(--vellum); font-size: 14px; }
+.meter { width: 240px; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 58%; background: var(--ink); }
+.later { font: 14px/1.45 var(--ui); background: var(--ochre-wash); border-left: 3px solid var(--ochre); padding: 8px 12px; margin: 8px 0 14px; color: var(--later-text); }
+.later small { display: block; color: var(--ochre); }
+.fix { border-bottom: 2px solid var(--cinnabar); }
+
+/* Finishing */
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: grid; grid-template-columns: 26px 1fr auto; gap: 14px; align-items: start; padding: 13px 0; border-top: 1px solid var(--rule-soft); }
+.list li:first-child { border-top: 0; padding-top: 0; }
+.list .ok, .list .warn { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--on-ink); font-size: 13px; font-weight: 700; }
+.list .ok { background: var(--verdigris); } .list .warn { background: var(--ochre); }
+.list small { display: block; color: var(--gall); font-size: 13px; }
+.go { display: flex; gap: 10px; justify-content: flex-end; max-width: 760px; margin-top: 16px; }
+
+/* Export */
+.changes { font: 14px/1.7 var(--book); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; margin-top: 6px; }
+.changes div { padding: 4px 12px; }
+.changes .was { background: var(--cinnabar-wash); text-decoration: line-through; color: var(--was-text); }
+.changes .now { background: var(--verdigris-wash); color: var(--now-text); }
+.changes .where { font: 12px var(--ui); color: var(--gall); background: var(--vellum); }
+.soon { opacity: .55; margin-top: 14px; }
+.tag { display: inline-block; font: 600 12px var(--ui); color: var(--ochre); background: var(--ochre-wash); border-radius: 999px; padding: 1px 9px; vertical-align: middle; margin-left: 8px; }
+
+/* Reports */
+.inbox { display: grid; grid-template-columns: 380px 1fr; gap: 18px; max-width: 1180px; margin: 0 auto; padding: 28px 28px 120px; }
+.inbox h1 { grid-column: 1 / -1; font: 700 30px var(--book); margin: 0; }
+.reports { background: var(--leaf); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; align-self: start; }
+.report { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--rule-soft); cursor: pointer; }
+.report:first-child { border-top: 0; }
+.report .initial { width: 34px; height: 34px; font-size: 22px; }
+.report.on { background: var(--lapis-wash); }
+.report b { display: block; font-weight: 600; }
+.report small { color: var(--gall); font-size: 13px; }
+.quote { font: 18px/1.7 var(--book); background: var(--page); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 18px; margin: 12px 0; }
+
+@media (max-width: 900px) {
+  .row { grid-template-columns: 44px 1fr; }
+  .row .track, .row .when { display: none; }
+  .row .next { grid-column: 2; }
+  .book, .book.editing { grid-template-columns: 1fr; }
+  .rail { position: static; height: auto; }
+  .desk, .reading { grid-template-columns: 1fr; height: auto; }
+  .newrow.on { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="mark"><span class="initial">Ⴄ</span>Etrati <span>Studio</span></div>
+  <nav class="sections" aria-label="Sections">
+    <button data-go="home" data-section="home">In progress</button>
+    <button data-go="finished" data-section="finished">Finished</button>
+    <button data-go="reports" data-section="reports">Reader reports<span class="count">3</span></button>
+  </nav>
+  <div class="find">Search title, author or number</div>
+  <div class="grow"></div>
+  <button class="btn theme" id="theme" aria-label="Switch to dark mode" title="Dark mode"><span class="moon"></span></button>
+  <button class="btn primary" data-go="new">New book</button>
+</header>
+
+<!-- ============ Register ============ -->
+<main class="screen on" id="home">
+  <div class="register">
+    <div class="greet">
+      <div>
+        <h1>Books</h1>
+        <p>4 books need you. 1 is waiting for a rights decision.</p>
+      </div>
+    </div>
+
+    <div class="newrow" id="newrow">
+      <div class="drop"><div><b>Drop the PDF or scan</b>or click to choose a file</div></div>
+      <div class="fields">
+        <div><label>Title</label><div class="field geo">გლახის ნაამბობი</div></div>
+        <div><label>Author</label><div class="field geo">ილია ჭავჭავაძე</div></div>
+        <div class="wide"><label>Source</label><div class="field geo">ჭავჭავაძე ი. თხზულებანი, ტ. 2. თბილისი: საბჭოთა საქართველო, 1987, გვ. 5–98.</div>
+          <div class="hint">The edition this text follows: author, title, volume, city: publisher, year, pages.</div></div>
+        <div class="wide"><label>Where the physical copy is held</label><div class="field empty">For example: National Parliamentary Library, shelf mark</div></div>
+      </div>
+      <div class="end"><span class="hint">Booksmith starts reading the PDF as soon as you add it.</span><button class="btn" data-go="home">Cancel</button><button class="btn primary" data-go="rights">Add book</button></div>
+    </div>
+
+    <div class="filters">
+      <button class="on">Needs me</button><button>All 14</button><button>Waiting</button><button>Published</button>
+    </div>
+
+    <div class="group">Needs you</div>
+    <div class="rows">
+      <div class="row" data-go="rights" data-title="ჯაყოს ხიზნები">
+        <span class="initial"></span>
+        <div class="title"><b>ჯაყოს ხიზნები</b><small><span class="no">48</span>მიხეილ ჯავახიშვილი</small></div>
+        <div class="track" data-at="1"></div>
+        <div class="next you">Check the rights<span class="who">Added today, PDF read</span></div>
+        <div class="when">today</div>
+      </div>
+      <div class="row" data-go="editor" data-title="გლახის ნაამბობი">
+        <span class="initial"></span>
+        <div class="title"><b>გლახის ნაამბობი</b><small><span class="no">42</span>ილია ჭავჭავაძე</small></div>
+        <div class="track" data-at="2"></div>
+        <div class="next you">Add the source citation<span class="who">Then 3 headings to check</span></div>
+        <div class="when">2 days ago</div>
+      </div>
+      <div class="row" data-go="proof" data-title="ოთარაანთ ქვრივი">
+        <span class="initial"></span>
+        <div class="title"><b>ოთარაანთ ქვრივი</b><small><span class="no">41</span>ილია ჭავჭავაძე</small></div>
+        <div class="track" data-at="3"></div>
+        <div class="next you">Continue proofreading at chapter 7<span class="who">58% read, 2 spots to check</span></div>
+        <div class="when">yesterday</div>
+      </div>
+      <div class="row" data-go="export" data-title="ვეფხისტყაოსანი">
+        <span class="initial"></span>
+        <div class="title"><b>ვეფხისტყაოსანი</b><small><span class="no">39</span>შოთა რუსთაველი</small></div>
+        <div class="track" data-at="4"></div>
+        <div class="next fine">Export to the books repo<span class="who">Every check passes</span></div>
+        <div class="when">last week</div>
+      </div>
+    </div>
+
+    <div class="group">Waiting</div>
+    <div class="rows">
+      <div class="row" data-go="rights" data-title="ბაში-აჩუკი">
+        <span class="initial"></span>
+        <div class="title"><b>ბაში-აჩუკი</b><small><span class="no">47</span>აკაკი წერეთელი</small></div>
+        <div class="track" data-at="0"></div>
+        <div class="next wait">Booksmith is reading the PDF<span class="who">Step 2 of 3</span></div>
+        <div class="when">just now</div>
+      </div>
+      <div class="row" data-go="rights" data-title="დიდოსტატის მარჯვენა">
+        <span class="initial"></span>
+        <div class="title"><b>დიდოსტატის მარჯვენა</b><small><span class="no">46</span>კონსტანტინე გამსახურდია</small></div>
+        <div class="track" data-at="1" data-state="wait"></div>
+        <div class="next wait">Rights unclear: a later edition<span class="who">Waiting for your decision</span></div>
+        <div class="when">5 days ago</div>
+      </div>
+      <div class="row" data-go="rights" data-title="ლექსები">
+        <span class="initial muted"></span>
+        <div class="title"><b>ლექსები</b><small><span class="no">45</span>გალაკტიონ ტაბიძე</small></div>
+        <div class="track" data-at="1" data-state="blocked"></div>
+        <div class="next you">Not free until 1 January 2030<span class="who">Parked</span></div>
+        <div class="when">a month ago</div>
+      </div>
+    </div>
+
+    <div class="group">Published</div>
+    <div class="rows">
+      <div class="row" data-go="reports" data-title="ნიკოლოზ ბარათაშვილი">
+        <span class="initial"></span>
+        <div class="title"><b>ლექსები და პოემები</b><small><span class="no">12</span>ნიკოლოზ ბარათაშვილი</small></div>
+        <div class="track" data-at="6"></div>
+        <div class="next you">2 reader reports<span class="who">Last corrected in October</span></div>
+        <div class="when">2 hours ago</div>
+      </div>
+      <div class="row" data-title="მგზავრის წერილები">
+        <span class="initial"></span>
+        <div class="title"><b>მგზავრის წერილები</b><small><span class="no">9</span>ილია ჭავჭავაძე</small></div>
+        <div class="track" data-at="6"></div>
+        <div class="next fine">Published<span class="who">1 reader report</span></div>
+        <div class="when">in September</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ Finished ============ -->
+<main class="screen" id="finished">
+  <div class="shelf">
+    <div class="greet">
+      <div>
+        <h1>Finished</h1>
+        <p>Books that are ready or published, with everything that went into them.</p>
+      </div>
+    </div>
+    <div class="selbar">
+      <span><b>2 selected</b></span>
+      <span class="grow"></span>
+      <button class="btn">Download everything for 2 books</button>
+    </div>
+    <div class="rows">
+      <div class="shelfrow head"><span class="box"></span><span></span><span>Book</span><span>Status</span><span style="text-align:right">Download</span></div>
+      <div class="shelfrow" data-title="ვეფხისტყაოსანი">
+        <span class="box on"></span><span class="initial"></span>
+        <div class="title"><b>ვეფხისტყაოსანი</b><small><span class="no">39</span>შოთა რუსთაველი</small></div>
+        <div class="state rdy"><b>Ready</b><small>Not exported yet</small></div>
+        <div class="files"><button class="file">EPUB<small>1.2 MB</small></button><button class="file">JSON<small>3.4 MB</small></button><button class="file">PDF<small>18 MB</small></button><button class="file">Cover</button></div>
+      </div>
+      <div class="shelfrow" data-title="ნიკოლოზ">
+        <span class="box on"></span><span class="initial"></span>
+        <div class="title"><b>ლექსები და პოემები</b><small><span class="no">12</span>ნიკოლოზ ბარათაშვილი</small></div>
+        <div class="state pub"><b>Published</b><small>Corrected in October</small></div>
+        <div class="files"><button class="file">EPUB<small>420 KB</small></button><button class="file">JSON<small>1.1 MB</small></button><button class="file">PDF<small>9 MB</small></button><button class="file">Cover</button></div>
+      </div>
+      <div class="shelfrow" data-title="მგზავრის">
+        <span class="box"></span><span class="initial"></span>
+        <div class="title"><b>მგზავრის წერილები</b><small><span class="no">9</span>ილია ჭავჭავაძე</small></div>
+        <div class="state pub"><b>Published</b><small>In September</small></div>
+        <div class="files"><button class="file">EPUB<small>380 KB</small></button><button class="file">JSON<small>900 KB</small></button><button class="file">PDF<small>7 MB</small></button><button class="file">Cover</button></div>
+      </div>
+      <div class="shelfrow" data-title="ჩემი">
+        <span class="box"></span><span class="initial"></span>
+        <div class="title"><b>ჩემი თავგადასავალი</b><small><span class="no">7</span>აკაკი წერეთელი</small></div>
+        <div class="state pub"><b>Published</b><small>In August</small></div>
+        <div class="files"><button class="file">EPUB<small>610 KB</small></button><button class="file">JSON<small>1.6 MB</small></button><button class="file">PDF<small>12 MB</small></button><button class="file">Cover</button></div>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:12px">Everything comes from the Studio's database, so a download is always the book as it is now.</p>
+  </div>
+</main>
+
+<!-- ============ Book workspace (rail is shared) ============ -->
+<template id="rail">
+  <aside class="rail">
+    <a href="#" class="back" data-go="home">All books</a>
+    <div class="who-book">
+      <span class="initial big">Ⴂ</span>
+      <h2>გლახის ნაამბობი</h2>
+      <p>ილია ჭავჭავაძე<br>Etrati number 42</p>
+    </div>
+    <ol class="steps">
+      <li class="done"><button data-go="rights" data-step="rights"><div><span>Rights</span><small>Free</small></div></button></li>
+      <li><button data-go="editor" data-step="editor"><div><span>Edit</span><small>3 headings to check</small></div></button></li>
+      <li><button data-go="proof" data-step="proof"><div><span>Proofread</span><small>Not started</small></div></button></li>
+      <li><button data-go="finish" data-step="finish"><div><span>Finish</span><small>2 of 6 done</small></div></button></li>
+      <li><button data-go="export" data-step="export"><div><span>Export</span><small>Never exported</small></div></button></li>
+    </ol>
+    <div class="saved">Saved a moment ago</div>
+  </aside>
+</template>
+
+<!-- Rights -->
+<section class="screen book" id="rights">
+  <div class="work">
+    <h1>Rights</h1>
+    <p class="lede">Settle this first, so no time goes into a book that can't be published yet.</p>
+    <div class="sheet">
+      <div class="q"><p>When did the author die?</p><div class="field">1907</div></div>
+      <div class="q"><p>Is this a translation?</p><div class="seg"><span class="on">No</span><span>Yes</span></div></div>
+      <div class="q off"><p>When did the translator die, and when was the translation first published?<small>Only asked for translations.</small></p><div class="field empty">year, year</div></div>
+      <div class="q"><p>Does this edition add an editor's selection or commentary?<small>The editor's own text may still be protected.</small></p><div class="seg"><span>Yes</span><span class="on">No</span></div></div>
+      <div class="q"><p>Was the work first published after the author's death?</p><div class="seg"><span>Yes</span><span class="on">No</span></div></div>
+    </div>
+    <div class="verdict free">
+      <span class="seal">✓</span>
+      <b>Free to publish</b>
+      <p>The author died in 1907, so the work has been in the public domain since 1 January 1978. The book's rights are set to Public domain.</p>
+    </div>
+    <div class="others">
+      <div class="red"><b>Not yet free</b>Shows the date it becomes free, such as 1 January 2041, and parks the book until then.</div>
+      <div class="amb"><b>Unclear</b>You write down why, and the book waits for your decision.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Editor -->
+<section class="screen book editing" id="editor">
+  <div class="work">
+    <div class="desk">
+      <div class="pane outline">
+        <div class="bar"><b>Contents</b><span style="margin-left:auto">13 headings</span></div>
+        <div class="node"><span>Title page</span><em>front</em></div>
+        <div class="node out"><span>რედაქტორისაგან</span><em>left out</em></div>
+        <div class="node"><span>I</span><em>14 ¶</em></div>
+        <div class="node on"><span>II</span><em>22 ¶</em></div>
+        <div class="node"><span>III</span><em>18 ¶</em></div>
+        <div class="node"><span>IV</span><em>31 ¶</em></div>
+        <div class="node l2"><span>სიმღერა</span><em>verse</em></div>
+        <div class="node"><span>V</span><em>16 ¶</em></div>
+        <div class="node"><span>VI</span><em>27 ¶</em></div>
+        <div class="node out"><span>შენიშვნები, 1987</span><em>left out</em></div>
+        <div class="details">
+          <label>Rights</label><div class="field select"><span>Public domain</span><span>▾</span></div>
+          <label>End page</label>
+          <div class="field geo" style="min-height:110px;font-size:13px;white-space:pre-line">გარეკანის დიზაინი
+ნინო კ.
+
+ტექსტი მომზადებულია 1987 წლის გამოცემის მიხედვით</div>
+          <div class="hint">A blank line starts a new part.</div>
+        </div>
+      </div>
+      <div class="pane page">
+        <div class="bar"><b>Text</b><span>Chapter II</span><span class="switch" style="margin-left:auto"><span class="on">Paragraph</span><span>Verse</span><span>Heading</span></span></div>
+        <div class="text">
+          <h3>II</h3>
+          <p>ჩვენი სოფელი ერთ ღრმა ხევში იყო ჩამჯდარი. აქეთ-იქით მაღალი მთები ედგა და შუაზე პატარა მდინარე ჩამოსდიოდა.</p>
+          <p class="sel">მამაჩემი ჩვენი ბატონის კარზე იყო ყმად<sup><a href="#">1</a></sup>, დედაჩემიც იქ ემსახურებოდა ქალბატონს. მე პატარა ვიყავი, როცა ჩვენს ოჯახს ეს ამბავი გადახდა.</p>
+          <p>ზაფხულობით ბატონი სოფელში ამოდიოდა, ზამთრობით ქალაქში ბრუნდებოდა.</p>
+          <div class="verse"><p>ნეტავი იმ დროს, როცა ვიყავ</p><p>პატარა ბიჭი, ცელქი და მხიარული</p></div>
+          <p>ასე გავიდა რამდენიმე წელიწადი.</p>
+        </div>
+      </div>
+      <div class="pane source">
+        <div class="bar"><b>Original</b><span>page 14</span><span class="switch"><span class="on">PDF</span><span>EPUB</span></span></div>
+        <div class="scan">
+          <div style="text-align:center;font-weight:700;margin-bottom:12px">II</div>
+          &emsp;ჩვენი სოფელი ერთ ღრმა ხევში იყო ჩამჯდარი. აქეთ-იქით მაღალი მთები ედგა და შუაზე პატარა მდინარე ჩამოსდიოდა.<br>
+          <span class="hl">&emsp;მამაჩემი ჩვენი ბატონის კარზე იყო ყმად¹, დედაჩემიც იქ ემსახურებოდა ქალბატონს. მე პატარა ვიყავი, როცა ჩვენს ოჯახს ეს ამბავი გადახდა.</span><br>
+          &emsp;ზაფხულობით ბატონი სოფელში ამოდიოდა, ზამთრობით ქალაქში ბრუნდებოდა.
+          <div style="margin:10px 0 10px 2.5em">ნეტავი იმ დროს, როცა ვიყავ<br>პატარა ბიჭი, ცელქი და მხიარული</div>
+          <div class="fn">¹ ყმა: ბატონზე დამოკიდებული გლეხი.</div>
+          <div class="pn">14</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Proofreading -->
+<section class="screen book editing" id="proof">
+  <div class="work">
+    <div class="progress">
+      <b>Chapter 7 of 12</b><span class="meter"><i></i></span><span>58%</span>
+      <span class="grow"></span><span style="color:var(--gall)">2 spots to check later</span>
+      <button class="btn small">Finish proofreading</button>
+    </div>
+    <div class="reading">
+      <div class="pane page">
+        <div class="text">
+          <h3>VII</h3>
+          <p>იმ ღამეს ძილი არ მომეკარა. ვიწექი და ვფიქრობდი, რა მელოდა <span class="fix">ხვალინდელ</span> დღეს.</p>
+          <div class="later">Is this the 1987 spelling or a scan error?<small>You marked this 2 days ago</small></div>
+          <p>დილით ადრე ავდექი, ჩავიცვი და გარეთ გავედი. სოფელს ჯერ კიდევ ეძინა.</p>
+          <p>მდინარის პირას ჩავედი და ქვაზე ჩამოვჯექი. წყალი ჩქარა მიდიოდა, თითქოს სადღაც ეჩქარებოდა.</p>
+          <p>ასე ვიჯექი დიდხანს, სანამ მზე მთას არ გადმოსცდა.</p>
+        </div>
+      </div>
+      <div class="pane source">
+        <div class="scan">
+          <div style="text-align:center;font-weight:700;margin-bottom:12px">VII</div>
+          &emsp;იმ ღამეს ძილი არ მომეკარა. ვიწექი და ვფიქრობდი, რა მელოდა <span class="hl">ხვალინდელ</span> დღეს.<br>
+          &emsp;დილით ადრე ავდექი, ჩავიცვი და გარეთ გავედი. სოფელს ჯერ კიდევ ეძინა.<br>
+          &emsp;მდინარის პირას ჩავედი და ქვაზე ჩამოვჯექი. წყალი ჩქარა მიდიოდა, თითქოს სადღაც ეჩქარებოდა.
+          <div class="pn">61</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Finish -->
+<section class="screen book" id="finish">
+  <div class="work">
+    <h1>Finish</h1>
+    <p class="lede">What's left before the book can go out. When everything is done, the book moves to Ready.</p>
+    <div class="sheet">
+      <ul class="list">
+        <li><span class="ok">✓</span><div>Details follow the house rules<small>Author spelling, Public domain, a year-only date, the source in the standard format</small></div><a href="#" data-go="editor">Review</a></li>
+        <li><span class="ok">✓</span><div>Description written</div><a href="#" data-go="editor">Edit</a></li>
+        <li><span class="ok">✓</span><div>Cover made from the template</div><a href="#">Change</a></li>
+        <li><span class="ok">✓</span><div>End page written from the template</div><a href="#" data-go="editor">Edit</a></li>
+        <li><span class="ok">✓</span><div>Rights: free to publish</div><a href="#" data-go="rights">View</a></li>
+        <li><span class="warn">!</span><div>Proofreading not finished<small>Allowed. The end page will say the text isn't fully proofread.</small></div><a href="#" data-go="proof">Continue</a></li>
+      </ul>
+    </div>
+    <div class="go"><button class="btn primary" data-go="export">Mark as ready</button></div>
+  </div>
+</section>
+
+<!-- Export -->
+<section class="screen book" id="export">
+  <div class="work">
+    <h1>Export</h1>
+    <p class="lede">Writes 42.json, the EPUB and the cover into your books repo.</p>
+    <div class="sheet">
+      <label>What changed</label>
+      <div class="field">Fixed typos in chapter 3</div>
+      <div class="hint">Saved with the export, so the repo's history says why.</div>
+      <label style="margin-top:16px">Changes since the last export</label>
+      <div class="changes">
+        <div class="where">Chapter III, paragraph 4</div>
+        <div class="was">ერთ ღრმა ხევში იყო ჩამჯდარი,</div>
+        <div class="now">ერთ ღრმა ხევში იყო ჩამჯდარი.</div>
+        <div class="where">Details, date</div>
+        <div class="was">1987-01</div>
+        <div class="now">1987</div>
+      </div>
+      <div class="go" style="margin-top:18px"><button class="btn">Open the book page</button><button class="btn primary">Export</button></div>
+    </div>
+    <div class="sheet soon">
+      <b>Publish to etrati.ge</b><span class="tag">later</span>
+      <p style="margin:6px 0 0;color:var(--gall)">Sends the book straight to the site and moves it to Published.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Reports -->
+<main class="screen" id="reports">
+  <div class="inbox">
+    <h1>Reader reports <span class="tag">later</span></h1>
+    <div class="reports">
+      <div class="report on" data-title="ნიკოლოზ"><span class="initial"></span><div><b>Typo in მერანი</b><small>ლექსები და პოემები, 2 hours ago</small></div></div>
+      <div class="report" data-title="ნიკოლოზ"><span class="initial"></span><div><b>A stanza is missing</b><small>ლექსები და პოემები, yesterday</small></div></div>
+      <div class="report" data-title="მგზავრის"><span class="initial"></span><div><b>Note 4 goes to the wrong place</b><small>მგზავრის წერილები, 3 days ago</small></div></div>
+    </div>
+    <div class="sheet">
+      <b style="font-size:17px">Typo in მერანი</b>
+      <div class="quote">გაფრინდი, ჩემო <span class="fix">მერნო</span>, …</div>
+      <p style="margin:0 0 16px">“The book has მერნო, I think it should be მერანო.”</p>
+      <div style="display:flex;gap:10px"><button class="btn primary" data-go="editor">Fix in the editor</button><button class="btn">Mark resolved</button></div>
+      <p class="hint" style="margin-top:14px">Fixing it and exporting updates the end page's last-corrected date.</p>
+    </div>
+  </div>
+</main>
+
+<nav class="mock" aria-label="Mockup screens">
+  <button data-go="home" class="on">Books</button>
+  <button data-go="new">New book</button>
+  <button data-go="rights">Rights</button>
+  <button data-go="editor">Edit</button>
+  <button data-go="proof">Proofread</button>
+  <button data-go="finish">Finish</button>
+  <button data-go="export">Export</button>
+  <button data-go="reports">Reports</button>
+  <button data-go="finished">Finished</button>
+</nav>
+
+<script>
+// Mockup behaviour only.
+const STAGES = ['Sources', 'Rights', 'Converting', 'Proofreading', 'Ready', 'Published'];
+// Mkhedruli → Asomtavruli: the same letter order, 0x30 apart.
+const asomtavruli = (word) => {
+  const c = word.trim().codePointAt(0);
+  return c >= 0x10d0 && c <= 0x10f5 ? String.fromCodePoint(c - 0x30) : word[0];
+};
+document.querySelectorAll('[data-title]').forEach((el) => {
+  const i = el.querySelector('.initial');
+  if (i && !i.textContent) i.textContent = asomtavruli(el.dataset.title);
+});
+document.querySelectorAll('.track').forEach((t) => {
+  const at = Number(t.dataset.at), state = t.dataset.state;
+  t.innerHTML = STAGES.map((name, i) => {
+    let cls = i < at ? 'done' : i === at ? (state || 'now') : '';
+    if (at === 6) cls = 'done';
+    return `<span class="stop ${cls}" title="${name}"><i></i>${name}</span>`;
+  }).join('');
+});
+const rail = document.getElementById('rail');
+document.querySelectorAll('.book').forEach((screen) => {
+  screen.prepend(rail.content.cloneNode(true));
+  screen.querySelectorAll('[data-step]').forEach((b) => b.classList.toggle('on', b.dataset.step === screen.id));
+});
+function go(id) {
+  const showNew = id === 'new';
+  if (showNew) id = 'home';
+  document.getElementById('newrow').classList.toggle('on', showNew);
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
+  const section = ['finished', 'reports'].includes(id) ? id : 'home';
+  document.querySelectorAll('[data-section]').forEach((b) => b.classList.toggle('on', b.dataset.section === section));
+  document.querySelectorAll('.mock button').forEach((b) => b.classList.toggle('on', b.dataset.go === (showNew ? 'new' : id)));
+  history.replaceState(null, '', '#' + (showNew ? 'new' : id));
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-go]');
+  if (t) { e.preventDefault(); go(t.dataset.go); }
+});
+// Theme: follows the system until switched, then remembers the choice.
+const root = document.documentElement, themeBtn = document.getElementById('theme');
+function setTheme(t) {
+  root.dataset.theme = t;
+  themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  themeBtn.title = t === 'dark' ? 'Light mode' : 'Dark mode';
+}
+const params = new URLSearchParams(location.search);
+setTheme(params.get('theme') || localStorage.getItem('studio-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+themeBtn.addEventListener('click', () => {
+  const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('studio-theme', t);
+  setTheme(t);
+});
+go(location.hash ? location.hash.slice(1) : 'home');
+</script>
+</body>
+</html>
