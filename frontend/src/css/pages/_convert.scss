@@ -393,11 +393,11 @@
     }
 }
 
-// Laptops and desktops: the card grows to fill the screen, so only the even gap is
-// left above and below it. On very tall screens it stops growing at a sensible height
-// and stays centered.
+// Laptops and desktops: the card fills the space between the navbar and the footer,
+// across the page's width, with the same gap around it as every page has.
 @media (min-width: 992px) {
     .bf-reading-card {
-        min-height: min(calc(100dvh - var(--bf-nav-height) - 2 * var(--bf-fill-pad)), 860px);
+        flex: 1;
+        max-width: none;
     }
 }

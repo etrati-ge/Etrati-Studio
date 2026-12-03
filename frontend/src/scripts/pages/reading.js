@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getConversion } from '../helpers/api';
 import { fileSize, fill } from '../helpers/format';
-import { useConversionOpen } from '../helpers/presence';
 import { useSettings } from '../helpers/settings';
 import { Check, FileIcon } from '../includes/icons';
 import Message from '../includes/message';
@@ -16,7 +15,6 @@ function Reading() {
     const { id } = useParams();
     const [conversion, setConversion] = useState(null);
     const [missing, setMissing] = useState(false);
-    useConversionOpen(id);
     usePageTitle(conversion?.name);
 
     // Ask again until the book is ready or reading has failed.
@@ -48,7 +46,7 @@ function Reading() {
         return (
             <Message title={ t.reading.notFound }>
                 <p className="bf-muted fs-5 mb-4">{ t.reading.notFoundLead }</p>
-                <Link to="/convert" className="btn btn-cobalt px-4">{ t.reading.tryAgain }</Link>
+                <Link to="/" className="btn btn-cobalt px-4">{ t.reading.allBooks }</Link>
             </Message>
         );
     }
@@ -91,9 +89,8 @@ function Reading() {
                         { status === 'ready' && (
                             <Link to={ `/convert/${id}/edit` } className="btn btn-cobalt btn-lg px-4">{ t.reading.edit }</Link>
                         ) }
-                        <Link to="/convert" className="btn btn-ghost btn-lg px-4">
-                            { status === 'failed' ? t.reading.tryAgain : t.reading.another }
-                        </Link>
+                        { status === 'failed' && <Link to="/new" className="btn btn-ghost btn-lg px-4">{ t.reading.tryAgain }</Link> }
+                        <Link to="/" className="btn btn-ghost btn-lg px-4">{ t.reading.allBooks }</Link>
                     </div>
                 </div>
             </div>

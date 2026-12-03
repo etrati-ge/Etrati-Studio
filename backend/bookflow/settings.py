@@ -49,6 +49,10 @@ MAX_PDF_PAGES = int(os.getenv("MAX_PDF_PAGES", "5000"))
 # The publisher every new book starts with; PUBLISHER= (empty) for none
 PUBLISHER = os.getenv("PUBLISHER", "ელექტრონული ბიბლიოთეკა „ეტრატი“").strip() or None
 
+# The file every new book's end page ("About this edition") starts from; a relative
+# path is from backend/. Empty or missing means new books start without one.
+END_PAGE_TEMPLATE = BASE_DIR / os.getenv("END_PAGE_TEMPLATE", "end-page.txt")
+
 # A long book's text, as the editor saves it, is over Django's 2.5 MB default.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 200 * 1024 * 1024
 

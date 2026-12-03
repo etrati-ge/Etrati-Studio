@@ -1,84 +1,143 @@
 // Colors for both themes. Bootstrap switches its own colors on data-bs-theme;
 // these follow the same attribute, which settings.js sets on <html>.
+//
+// A scriptorium: ეტრატი is parchment. Colours are manuscript pigments, each with one
+// meaning: cinnabar = needs you or blocked, verdigris = free or done, ochre = waiting,
+// lapis = links and actions. Everything else stays quiet.
 
 :root,
 [data-bs-theme="light"] {
-    --bf-bg: #f6f7fb;
-    --bf-surface: #ffffff;
-    --bf-surface-2: #fbfbfd;
-    --bf-well: #f6f7fb;
-    --bf-text: #0d0e14;
-    --bf-muted: #5b5e6b;
-    --bf-line: #e3e5ee;
-    --bf-line-strong: #c9ccd8;
-    --bf-soft: #e8ecff;
-    --bf-soft-text: #1d2240;
-    --bf-chip: #f0f2ff;
-    --bf-chip-text: #1a2fb0;
-    --bf-link: #2340e0;
-    --bf-mark: #3b5bff;
-    --bf-pill: #f0f2ff;
-    --bf-empty: #eceef4;
-    --bf-seg-on-bg: #0d0e14;
+    --bf-bg: #eceee8;
+    --bf-surface: #fbfcfa;
+    --bf-surface-2: #f4f6f1;
+    --bf-well: #eceee8;
+    --bf-text: #1a1e27;
+    --bf-muted: #5f6168;
+    --bf-line: #d6d9d1;
+    --bf-line-soft: #e4e6e0;
+    --bf-line-strong: #c3c7bd;
+    --bf-hover: #f4f6f1;
+    --bf-soft: #e1e7f3;
+    --bf-soft-text: #1f3366;
+    --bf-chip: #e1e7f3;
+    --bf-chip-text: #2d4b8e;
+    --bf-link: #2d4b8e;
+    --bf-mark: #b0281f;
+    --bf-pill: #e1e7f3;
+    --bf-empty: #e4e6e0;
+    --bf-seg-on-bg: #1a1e27;
     --bf-seg-on-text: #ffffff;
-    --bf-reader-bg: #fbfaf7;
-    --bf-reader-text: #1d1d22;
-    --bf-reader-track: #e3e5ee;
-    --bf-pdf-bg: #ffffff;
-    --bf-pdf-border: #d9dbe4;
-    --bf-pdf-line: #d9dbe4;
-    --bf-pdf-ink: #0d0e14;
-    --bf-pdf-note: #5b5e6b;
-    --bf-backdrop: rgba(13, 14, 20, 0.4);
+    --bf-on-ink: #ffffff;
+    --bf-reader-bg: #fdfcf8;
+    --bf-reader-text: #1a1e27;
+    --bf-reader-track: #d6d9d1;
+    --bf-pdf-bg: #fffefa;
+    --bf-pdf-border: #d6d9d1;
+    --bf-pdf-line: #d6d9d1;
+    --bf-pdf-ink: #3a3a3a;
+    --bf-pdf-note: #5f6168;
+    --bf-backdrop: rgba(26, 30, 39, 0.4);
+
+    --bf-cinnabar: #b0281f;
+    --bf-cinnabar-wash: #f6e3e0;
+    --bf-verdigris: #2e6e60;
+    --bf-verdigris-wash: #dfece7;
+    --bf-ochre: #946410;
+    --bf-ochre-wash: #f3ead6;
+    --bf-lapis: #2d4b8e;
+    --bf-lapis-wash: #e1e7f3;
+
+    // Actions: lapis with white text
+    --bf-cobalt: #2d4b8e;
+    --bf-cobalt-hover: #243d74;
+    --bf-cobalt-active: #1d3160;
+    --bf-cobalt-tint: #e1e7f3;
+    --bf-error-bg: #f6e3e0;
+    --bf-error-text: #8e1f18;
 }
 
+// The same pigments, lifted to read on a dark ground
 [data-bs-theme="dark"] {
-    --bf-bg: #0b0c11;
-    --bf-surface: #15161f;
-    --bf-surface-2: #111219;
-    --bf-well: #0f1016;
-    --bf-text: #f2f3f7;
-    --bf-muted: #a3a7b7;
-    --bf-line: #2a2c38;
-    --bf-line-strong: #3a3d4a;
-    --bf-soft: #1b2040;
-    --bf-soft-text: #d6dcff;
-    --bf-chip: #1b2040;
-    --bf-chip-text: #c3ccff;
-    --bf-link: #9fb0ff;
-    --bf-mark: #7d93ff;
+    --bf-bg: #14161b;
+    --bf-surface: #1b1e24;
+    --bf-surface-2: #181a20;
+    --bf-well: #15171c;
+    --bf-text: #e9e7e1;
+    --bf-muted: #9c9fa7;
+    --bf-line: #2f323a;
+    --bf-line-soft: #262930;
+    --bf-line-strong: #3d4049;
+    --bf-hover: #20232a;
+    --bf-soft: #222c45;
+    --bf-soft-text: #d3ddf8;
+    --bf-chip: #222c45;
+    --bf-chip-text: #9db3ef;
+    --bf-link: #9db3ef;
+    --bf-mark: #e7705f;
     --bf-pill: rgba(255, 255, 255, 0.08);
-    --bf-empty: #2b2d38;
-    --bf-seg-on-bg: #ffffff;
-    --bf-seg-on-text: #0d0e14;
-    --bf-reader-bg: #1c1d24;
-    --bf-reader-text: #e8e6e1;
+    --bf-empty: #2b2d34;
+    --bf-seg-on-bg: #e9e7e1;
+    --bf-seg-on-text: #14161b;
+    --bf-on-ink: #14161b;
+    --bf-reader-bg: #1e1f24;
+    --bf-reader-text: #e9e7e1;
     --bf-reader-track: #33353f;
-    --bf-pdf-bg: #1c1d24;
-    --bf-pdf-border: #2f313c;
+    --bf-pdf-bg: #2a2b30;
+    --bf-pdf-border: #2f323a;
     --bf-pdf-line: #3a3d4a;
-    --bf-pdf-ink: #e8e6e1;
-    --bf-pdf-note: #a3a7b7;
+    --bf-pdf-ink: #d8d6d0;
+    --bf-pdf-note: #9c9fa7;
     --bf-backdrop: rgba(0, 0, 0, 0.6);
+
+    --bf-cinnabar: #e7705f;
+    --bf-cinnabar-wash: #3a2020;
+    --bf-verdigris: #6cbca7;
+    --bf-verdigris-wash: #1b3029;
+    --bf-ochre: #dcab4d;
+    --bf-ochre-wash: #362b15;
+    --bf-lapis: #9db3ef;
+    --bf-lapis-wash: #222c45;
+
+    --bf-cobalt: #3d5fb0;
+    --bf-cobalt-hover: #34529a;
+    --bf-cobalt-active: #2c4684;
+    --bf-cobalt-tint: #222c45;
+    --bf-error-bg: #3a2020;
+    --bf-error-text: #f0b3aa;
 }
 
-// Fixed colors, the same in both themes
+// Fixed, the same in both themes
 :root {
-    --bf-cobalt: #3b5bff;
-    --bf-cobalt-hover: #2340e0;
-    --bf-cobalt-active: #1a2fb0;
-    --bf-cobalt-tint: #e3e8ff;
-    --bf-ink: #0d0e14;
-    // "Wrong" text and the PDF tag: red, so they never read as the brand color
-    --bf-error-bg: #fde2e2;
-    --bf-error-text: #991b1b;
-    --bf-font: Inter, 'Noto Sans Georgian', system-ui, sans-serif;
-    --bf-font-display: 'Bricolage Grotesque', 'Noto Sans Georgian', Inter, sans-serif;
+    --bf-font: 'Instrument Sans', 'Noto Sans Georgian', system-ui, sans-serif;
+    // Books and titles
+    --bf-font-display: 'Noto Serif Georgian', Georgia, serif;
+    // The widest the pages get, so a large screen is used rather than left empty
+    --bf-page-width: 1600px;
+    // Space between a page's content and the screen's sides: the navbar and every
+    // page use it, so their edges line up
+    --bf-gutter: 28px;
+    // Two heights for every control on the site, so buttons, fields and toggles in a
+    // row line up: regular, and small for tools inside a card
+    --bf-control: 40px;
+    --bf-control-sm: 32px;
     // The navbar's full height, its bottom border included
-    --bf-nav-height: 69px;
+    --bf-nav-height: 61px;
     // Motion: one curve that starts quick and settles softly, at two speeds
     --bf-ease: cubic-bezier(0.22, 1, 0.36, 1);
     --bf-fast: 0.2s;
     --bf-slow: 0.45s;
     --bs-body-font-family: var(--bf-font);
+}
+
+@media (max-width: 600px) {
+    :root {
+        --bf-gutter: 14px;
+    }
+}
+
+// Fingers need bigger targets than a pointer.
+@media (pointer: coarse) {
+    :root {
+        --bf-control: 44px;
+    }
 }

@@ -1,16 +1,18 @@
 import json
+import shutil
+from datetime import date
 from functools import wraps
 from pathlib import Path
 from urllib.parse import quote
 
 from bookflow.responses import error
-from django.http import HttpResponse, JsonResponse
+from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
-from booksmith import ConvertError
+from booksmith import Book, ConvertError
 
-from . import cleanup, engine
+from . import engine, rights
 from .models import Conversion
 from .uploads import MB, UploadError, check_pdf
 
@@ -30,9 +32,14 @@ def _summary(book: dict) -> dict:
     }
 
 
-def _serialize(c: Conversion) -> dict:
+def _row(c: Conversion) -> dict:
+    """A book as the list of books shows it, without its data."""
     return {
         "id":         str(c.id),
+        "number":     c.number,
+        "stage":      c.stage,
+        "title":      c.title,
+        "author":     c.author,
         "name":       c.name,
         "size":       c.size,
         "pages":      c.pages,
@@ -40,14 +47,26 @@ def _serialize(c: Conversion) -> dict:
         "step":       c.step,
         "steps":      len(engine.READING_STEPS),
         "error":      c.error,
+        "rights":     c.rights_verdict,
+        "free_from":  c.rights_free_from.isoformat() if c.rights_free_from else None,
         "cover_url":  c.cover.url if c.cover else None,
-        "book":       _summary(c.book) if c.book else None,
         "created_at": c.created_at.isoformat(),
+        "updated_at": c.updated_at.isoformat(),
     }
 
 
-@require_POST
-def conversion_create(request):
+def _serialize(c: Conversion) -> dict:
+    return {**_row(c), "book": _summary(c.book) if c.book else None}
+
+
+@require_http_methods(["GET", "POST"])
+def conversions(request):
+    """GET: every book, most recently changed first. POST: add a book from a PDF."""
+    if request.method == "GET":
+        _free_the_due()
+        rows = Conversion.objects.defer("book")
+        return JsonResponse({"books": [_row(c) for c in rows]})
+
     pdf = request.FILES.get("pdf")
     if not pdf:
         return error("no_file", "No PDF uploaded")
@@ -56,7 +75,6 @@ def conversion_create(request):
     except UploadError as e:
         return error(e.code, str(e))
 
-    cleanup.now_and_then()
     conversion = Conversion.objects.create(
         pdf=pdf,
         name=Path(pdf.name).stem,
@@ -69,27 +87,81 @@ def conversion_create(request):
     return JsonResponse(_serialize(conversion), status=201)
 
 
-@require_POST
-def conversion_seen(request, pk):
-    """The conversion's page is still open."""
+@require_http_methods(["GET", "DELETE"])
+def conversion_detail(request, pk):
+    """GET: the book and how its reading is going. DELETE: delete it, PDF and all; an
+    Etrati number it had is never given again."""
     conversion = get_object_or_404(Conversion, pk=pk)
-    cleanup.seen(conversion)
-    cleanup.now_and_then()
-    return JsonResponse({})
+    if request.method == "DELETE":
+        if conversion.pdf:
+            shutil.rmtree(Path(conversion.pdf.path).parent, ignore_errors=True)
+        conversion.delete()
+        return HttpResponse(status=204)
+    return JsonResponse(_serialize(conversion))
+
+
+def _free_the_due():
+    """Books that weren't free yet and whose date has come are judged again."""
+    for conversion in Conversion.objects.filter(rights_verdict=rights.NOT_FREE, rights_free_from__lte=date.today()):
+        conversion.judge_rights()
+        conversion.save()
+
+
+@require_http_methods(["GET", "PUT"])
+def book_rights(request, pk):
+    """GET: the rights answers and their verdict. PUT: save new answers; the verdict
+    they give, which moves the book on to editing once it's free."""
+    conversion = get_object_or_404(Conversion, pk=pk)
+    if request.method == "PUT":
+        try:
+            answers = json.loads(request.body)
+        except ValueError:
+            return error("bad_rights", "The answers aren't JSON")
+        result = conversion.set_rights(answers)
+        conversion.save()
+    else:
+        result = rights.verdict(conversion.rights)
+    return JsonResponse({
+        "answers":   rights.clean(conversion.rights),
+        "verdict":   {**result, "free_from": result["free_from"].isoformat() if result["free_from"] else None},
+        "book":      _row(conversion),
+    })
+
+
+# The stages the Studio moves a book between by hand; rights moves it on by itself
+# (book_rights), and publishing comes with its own step.
+SETTABLE_STAGES = {"editing", "ready"}
 
 
 @require_POST
-def conversion_left(request, pk):
-    """The conversion's page was closed: delete it soon. Sent by navigator.sendBeacon."""
+def stage(request, pk):
+    """Move the book to another stage. Only a book that can be written is ready."""
     conversion = get_object_or_404(Conversion, pk=pk)
-    cleanup.left(conversion)
-    return HttpResponse(status=204)
+    try:
+        new = json.loads(request.body).get("stage")
+    except (ValueError, AttributeError):
+        new = None
+    if new not in SETTABLE_STAGES:
+        return error("bad_stage", f"The stage must be one of {', '.join(sorted(SETTABLE_STAGES))}")
+    if conversion.rights_verdict != rights.FREE:
+        return error("rights", "The book isn't free to publish", status=409)
+    if new == "ready":
+        if conversion.status != "ready":
+            return error("not_ready", "The book hasn't been read yet", status=409)
+        if Book.from_dict(conversion.book).problems():
+            return error("problems", "Fix the book's problems first", status=409)
+    conversion.stage = new
+    conversion.save(update_fields=["stage", "updated_at"])
+    return JsonResponse(_row(conversion))
 
 
 @require_GET
-def conversion_detail(request, pk):
+def pdf(request, pk):
+    """The book's source PDF, to keep."""
     conversion = get_object_or_404(Conversion, pk=pk)
-    return JsonResponse(_serialize(conversion))
+    response = FileResponse(conversion.pdf.open("rb"), content_type="application/pdf")
+    response["Content-Disposition"] = f"attachment; filename*=UTF-8''{quote(conversion.name + '.pdf')}"
+    return response
 
 
 def _ready(view):
@@ -111,6 +183,8 @@ def book(request, conversion):
     if request.method == "GET":
         return JsonResponse({
             "book":      conversion.book,
+            "number":    conversion.number,
+            "stage":     conversion.stage,
             "name":      conversion.name,
             "pages":     conversion.pages,
             "cover_url": _cover_url(conversion),

@@ -1,0 +1,368 @@
+// Home (the In progress register) and Finished: one book per row.
+
+.bf-register {
+    width: 100%;
+    max-width: var(--bf-page-width);
+    margin: 0 auto;
+    // As much space under the content as beside it, and no more
+    padding: 28px var(--bf-gutter);
+
+    @media (max-width: 600px) {
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+}
+
+.bf-greet {
+    margin-bottom: 18px;
+
+    h1 {
+        margin: 0;
+        font: 700 30px/1.2 var(--bf-font-display);
+        letter-spacing: -0.01em;
+    }
+
+    p {
+        margin: 4px 0 0;
+        color: var(--bf-muted);
+    }
+}
+
+.bf-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 26px 0 8px;
+    color: var(--bf-muted);
+    font: 600 13px var(--bf-font);
+
+    &::after {
+        content: "";
+        flex: 1;
+        border-top: 1px solid var(--bf-line);
+    }
+}
+
+.bf-rows {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    background: var(--bf-surface);
+    border: 1px solid var(--bf-line);
+    border-radius: 10px;
+}
+
+.bf-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(200px, 1.3fr) 300px minmax(180px, 1fr) 96px 32px;
+    gap: 20px;
+    align-items: center;
+    padding: 12px 18px;
+    border-top: 1px solid var(--bf-line-soft);
+
+    &:first-child {
+        border-top: 0;
+    }
+
+    &:hover {
+        background: var(--bf-hover);
+    }
+
+    @media (max-width: 900px) {
+        grid-template-columns: 44px minmax(0, 1fr) 32px;
+        gap: 6px 14px;
+
+        .bf-track,
+        .bf-when {
+            display: none;
+        }
+
+        .bf-next {
+            grid-column: 2;
+            grid-row: 2;
+        }
+    }
+}
+
+// The title's link covers the whole row; the delete button sits above it.
+.bf-row-link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    &:hover {
+        color: inherit;
+        opacity: 1;
+    }
+}
+
+.bf-book-title {
+    b {
+        display: block;
+        font: 600 17px/1.3 var(--bf-font-display);
+    }
+
+    small {
+        color: var(--bf-muted);
+        font-size: 13px;
+    }
+}
+
+.bf-number {
+    margin-right: 6px;
+    font-variant-numeric: tabular-nums;
+
+    &::before {
+        content: "#";
+    }
+}
+
+.bf-row-delete {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--bf-muted);
+    opacity: 0;
+
+    .bf-row:hover &,
+    &:focus-visible {
+        opacity: 1;
+    }
+
+    &:hover {
+        background: var(--bf-cinnabar-wash);
+        color: var(--bf-cinnabar);
+    }
+
+    @media (hover: none) {
+        opacity: 1;
+    }
+}
+
+// The stage track: six stops, a real sequence
+.bf-track {
+    position: relative;
+    display: grid;
+    // One column per stage (includes/book.js STAGES)
+    --stops: 4;
+    grid-template-columns: repeat(var(--stops), 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        // From the middle of the first stop to the middle of the last
+        left: calc(50% / var(--stops));
+        right: calc(50% / var(--stops));
+        border-top: 2px solid var(--bf-line);
+    }
+
+    li {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        color: transparent;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    i {
+        z-index: 1;
+        width: 14px;
+        height: 14px;
+        border: 2px solid var(--bf-line);
+        border-radius: 50%;
+        background: var(--bf-surface);
+    }
+
+    .done i {
+        border-color: var(--bf-verdigris);
+        background: var(--bf-verdigris);
+    }
+
+    .now {
+        color: var(--bf-text);
+        font-weight: 600;
+
+        i {
+            border-color: var(--bf-text);
+            box-shadow: 0 0 0 3px var(--bf-surface), 0 0 0 4px var(--bf-text);
+        }
+    }
+
+    .wait {
+        color: var(--bf-ochre);
+        font-weight: 600;
+
+        i {
+            border-color: var(--bf-ochre);
+            background: var(--bf-ochre-wash);
+        }
+    }
+
+    .blocked {
+        color: var(--bf-cinnabar);
+        font-weight: 600;
+
+        i {
+            border-color: var(--bf-cinnabar);
+            background: var(--bf-cinnabar);
+        }
+    }
+}
+
+.bf-next {
+    font-size: 14px;
+
+    small {
+        display: block;
+        color: var(--bf-muted);
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    &.you {
+        color: var(--bf-cinnabar);
+        font-weight: 500;
+    }
+
+    &.wait {
+        color: var(--bf-ochre);
+    }
+
+    &.fine {
+        color: var(--bf-verdigris);
+    }
+}
+
+.bf-when {
+    color: var(--bf-muted);
+    font-size: 12px;
+    text-align: right;
+}
+
+// New book, inline at the top of the register
+.bf-newbook {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 22px;
+    margin-bottom: 14px;
+    padding: 18px;
+    background: var(--bf-surface);
+    border: 1px solid var(--bf-text);
+    border-radius: 10px;
+
+    .bf-drop {
+        min-height: 200px;
+        padding: 20px;
+        border-radius: 8px;
+        border-width: 1.5px;
+        background: var(--bf-bg);
+    }
+
+    .bf-drop-title {
+        font: 600 18px var(--bf-font);
+    }
+
+    .bf-drop-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+    }
+
+    @media (max-width: 700px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bf-newbook-side {
+    align-self: center;
+}
+
+// Finished
+.bf-shelf-row {
+    grid-template-columns: 44px minmax(200px, 1fr) 150px auto;
+
+    @media (max-width: 900px) {
+        grid-template-columns: 44px minmax(0, 1fr);
+
+        .bf-state {
+            grid-column: 2;
+        }
+
+        .bf-files {
+            grid-column: 1 / -1;
+            justify-content: flex-start;
+        }
+    }
+}
+
+.bf-state {
+    font-size: 13px;
+
+    b {
+        display: block;
+        font-weight: 600;
+    }
+
+    small {
+        color: var(--bf-muted);
+    }
+
+    &.published b {
+        color: var(--bf-verdigris);
+    }
+
+    &.ready b {
+        color: var(--bf-lapis);
+    }
+}
+
+.bf-files {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.bf-file {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--bf-control-sm);
+    padding: 0 12px;
+    border: 1px solid var(--bf-line);
+    border-radius: 6px;
+    background: var(--bf-surface);
+    color: var(--bf-text);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+        border-color: var(--bf-muted);
+        color: var(--bf-text);
+        opacity: 1;
+    }
+}

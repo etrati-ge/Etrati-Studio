@@ -14,12 +14,12 @@ NPX_BIN := $(FRONTEND_DIR)/node_modules/.bin
 # editable, so changes there show up right away) or anything pip installs, such as a
 # git tag. Without it, the pinned release is used.
 -include $(BACKEND_DIR)/.env
-BOOKSMITH_SOURCE ?= git+https://github.com/andriaberi/Booksmith.git@v2.0.0
+BOOKSMITH_SOURCE ?= git+https://github.com/andriaberi/Booksmith.git@v3.0.0
 
 # PHONY targets
 .PHONY: help install install-backend install-engine install-frontend \
         dev run-backend run-frontend \
-        migrations migrate shell cleanup check test clean
+        migrations migrate shell check test clean
 
 # Help (default)
 help:
@@ -37,7 +37,6 @@ help:
 	@echo "  make migrations ----> Make migrations for the apps"
 	@echo "  make migrate -------> Apply migrations"
 	@echo "  make shell ---------> Django shell"
-	@echo "  make cleanup -------> Delete conversions whose page was closed"
 	@echo ""
 	@echo "Checks:"
 	@echo "  make check ---------> Django system check + tests"
@@ -91,9 +90,6 @@ migrate:
 
 shell:
 	$(MANAGE) shell
-
-cleanup:
-	$(MANAGE) cleanup_conversions
 
 # Checks
 check:

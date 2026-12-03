@@ -16,7 +16,7 @@ from dataclasses import dataclass
 import booksmith
 import pymupdf
 from booksmith import ConvertError, Options
-from booksmith.cover import load_cover
+from booksmith.output.cover import load_cover
 
 
 class LimitError(ConvertError):

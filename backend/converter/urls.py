@@ -1,14 +1,15 @@
 from django.urls import path
 
 from .views import (
-    book, book_json, conversion_create, conversion_detail, conversion_left, conversion_seen, cover, epub, epub_file, page, preview,
+    book, book_json, book_rights, conversion_detail, conversions, cover, epub, epub_file, page, pdf, preview, stage,
 )
 
 urlpatterns = [
-    path("", conversion_create, name="conversion-create"),
+    path("", conversions, name="conversions"),
     path("<uuid:pk>", conversion_detail, name="conversion-detail"),
-    path("<uuid:pk>/seen", conversion_seen, name="conversion-seen"),
-    path("<uuid:pk>/left", conversion_left, name="conversion-left"),
+    path("<uuid:pk>/stage", stage, name="conversion-stage"),
+    path("<uuid:pk>/rights", book_rights, name="conversion-rights"),
+    path("<uuid:pk>/pdf", pdf, name="conversion-pdf"),
     path("<uuid:pk>/book", book, name="conversion-book"),
     path("<uuid:pk>/pages/<int:number>.png", page, name="conversion-page"),
     path("<uuid:pk>/epub", epub, name="conversion-epub"),

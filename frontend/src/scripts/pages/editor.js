@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { errorCode, getBook, getBookFile, getPreviewPage, getPreviewUrl, pageUrl, removeCover, saveBook, uploadCover } from '../helpers/api';
+import { downloadBookFile, errorCode, getBook, getPreviewPage, getPreviewUrl, pageUrl, removeCover, saveBook, setStage, uploadCover } from '../helpers/api';
 import {
     headingText, joinBlocks, levelAt, newHeading, pageRange, roleCounts, sectionOf, sectionsOf,
     splitBlock, styledRuns, toHeading, toText, withBlock, withBlocks,
 } from '../helpers/book';
 import { fill } from '../helpers/format';
-import { useConversionOpen } from '../helpers/presence';
 import { useSettings } from '../helpers/settings';
 import { ChevronRight, Close } from '../includes/icons';
 import Message from '../includes/message';
@@ -35,9 +34,12 @@ function Editor() {
     const [page, setPage] = useState(1);
     const [downloading, setDownloading] = useState(false);
     const [downloadError, setDownloadError] = useState('');
+    const [stage, setStageShown] = useState(null);
+    // The side shows the contents or the book's details (desktop; phones show both).
+    const [sideTab, setSideTab] = useState('contents');
+    const main = useRef(null);
     // Goes up each time a save finishes, so the EPUB preview shows the latest edits.
     const [savedVersion, setSavedVersion] = useState(0);
-    useConversionOpen(id);
     usePageTitle(loaded?.name);
 
     useEffect(() => {
@@ -46,6 +48,7 @@ function Editor() {
             .then((data) => {
                 if (stale) return;
                 setLoaded(data);
+                setStageShown(data.stage);
                 setBook(data.book);
                 setCoverUrl(data.cover_url);
                 // Open on the first section with something in the EPUB, not on a title
@@ -106,13 +109,52 @@ function Editor() {
 
     const sections = useMemo(() => (book ? sectionsOf(book.blocks) : []), [book]);
 
+    // Reading with the keyboard: ↑ and ↓ move to the paragraph before or after (the PDF
+    // follows), Esc closes the one open. Typing in a field keeps its own keys.
+    const keys = useRef({});
+    keys.current = { book, sections, section, selected };
+    useEffect(() => {
+        function onKey(event) {
+            const { book: current, sections: all, section: shownAt, selected: open } = keys.current;
+            if (!current || all.length === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.key === 'Escape') {
+                if (open === null) return;
+                setSelected(null);
+                document.activeElement?.blur?.();
+                return;
+            }
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+            if (event.target.closest?.('input, textarea, select')) return;
+            const range = all[Math.min(shownAt, all.length - 1)];
+            const down = event.key === 'ArrowDown';
+            const next = open === null ? (down ? range.start : range.end - 1) : open + (down ? 1 : -1);
+            if (next < range.start || next >= range.end) return;
+            event.preventDefault();
+            setSelected(next);
+            if (current.blocks[next].page > 0) setPage(current.blocks[next].page);
+        }
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
+
+    // A click anywhere outside the open paragraph closes it. A click on another
+    // paragraph then opens that one, as its own click handler does.
+    useEffect(() => {
+        function onPointer(event) {
+            if (keys.current.selected === null || event.target.closest?.('.bf-block.selected')) return;
+            setSelected(null);
+        }
+        document.addEventListener('mousedown', onPointer);
+        return () => document.removeEventListener('mousedown', onPointer);
+    }, []);
+
     if (loadError) {
         return (
             <Message title={ loadError === 'server' ? t.editor.errors.server : t.editor[loadError] }>
                 { loadError === 'gone' ? (
                     <>
                         <p className="bf-muted fs-5 mb-4">{ t.reading.notFoundLead }</p>
-                        <Link to="/convert" className="btn btn-cobalt px-4">{ t.reading.tryAgain }</Link>
+                        <Link to="/" className="btn btn-cobalt px-4">{ t.editor.allBooks }</Link>
                     </>
                 ) : (
                     <Link to={ `/convert/${id}` } className="btn btn-cobalt px-4">{ t.editor.back }</Link>
@@ -138,6 +180,8 @@ function Editor() {
         setSelected(null);
         const pages = pageRange(book.blocks.slice(sections[index].start, sections[index].end));
         if (pages) setPage(pages.from);
+        // The page scrolls on its own on a desktop, and with the window below that.
+        if (main.current) main.current.scrollTop = 0;
         document.querySelector('.bf-editor')?.scrollIntoView?.({ block: 'start' });
     }
 
@@ -188,12 +232,7 @@ function Editor() {
         try {
             await save();
             await pending.current;
-            const { blob, filename } = await getBookFile(id, format);
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = filename;
-            link.click();
-            URL.revokeObjectURL(link.href);
+            await downloadBookFile(id, format);
         } catch (e) {
             setDownloadError(errorCode(e, t.editor.errors));
         } finally {
@@ -201,20 +240,38 @@ function Editor() {
         }
     }
 
+    // Ready: the book is done here and goes to Finished. Saved first, so the server
+    // checks the book as it is now.
+    async function changeStage(next) {
+        setDownloadError('');
+        try {
+            await save();
+            await pending.current;
+            setStageShown((await setStage(id, next)).stage);
+        } catch (e) {
+            setDownloadError(errorCode(e, t.editor.errors));
+        }
+    }
+
     return (
         <section className="bf-editor container-xxl">
             <div className="bf-editor-bar">
                 <div className="bf-editor-file">
-                    <span className="fw-semibold bf-reading-name">{ loaded.name }.pdf</span>
+                    <span className="fw-semibold">{ loaded.number && <span className="bf-number">{ loaded.number }</span> }{ loaded.name }.pdf</span>
                     <span className="bf-muted">{ fill(t.editor.pages, { n: loaded.pages }) }</span>
                     <span className={ `bf-save bf-save-${saveState}` } role="status">
                         <span className="bf-save-dot" aria-hidden="true" />
                         { saveState === 'saved' ? t.editor.saved : saveState === 'saving' ? t.editor.saving : t.editor.unsaved }
                     </span>
-                    <span className="small bf-muted">{ t.editor.leaveNote }</span>
+                    { stage === 'ready' && <span className="bf-ready-tag">{ t.editor.isReady }</span> }
                 </div>
                 <div className="bf-editor-actions">
-                    <Link to="/convert" className="btn btn-ghost bf-another">{ t.editor.another }</Link>
+                    <Link to="/" className="btn btn-ghost bf-another">{ t.editor.allBooks }</Link>
+                    { stage === 'ready' ? (
+                        <button type="button" className="btn btn-ghost" onClick={ () => changeStage('editing') }>{ t.editor.backToEditing }</button>
+                    ) : (
+                        <button type="button" className="btn btn-ink" onClick={ () => changeStage('ready') } disabled={ problems.length > 0 }>{ t.editor.markReady }</button>
+                    ) }
                     <button type="button" className="btn btn-ghost bf-download-json" onClick={ () => download('json') } disabled={ downloading }>
                         { t.editor.downloadJson }
                     </button>
@@ -239,12 +296,21 @@ function Editor() {
 
             <div className="bf-editor-grid">
                 <aside className="bf-editor-side">
-                    <BookDetails t={ t } id={ id } book={ book } coverUrl={ coverUrl } setCoverUrl={ setCoverUrl } setBook={ setBook } />
-                    <Included t={ t } book={ book } setBook={ setBook } />
-                    <Contents t={ t } book={ book } sections={ sections } current={ shown } onPick={ showSection } />
+                    <div className="bf-seg bf-side-tabs d-none d-lg-flex" role="group" aria-label={ t.editor.sideTabs }>
+                        { ['contents', 'book'].map((tab) => (
+                            <button key={ tab } type="button" className={ sideTab === tab ? 'on' : '' } aria-pressed={ sideTab === tab } onClick={ () => setSideTab(tab) }>
+                                { t.editor[tab] }
+                            </button>
+                        )) }
+                    </div>
+                    <div className={ `bf-side-panel ${sideTab === 'book' ? '' : 'd-lg-none'}` }>
+                        <BookDetails t={ t } id={ id } book={ book } coverUrl={ coverUrl } setCoverUrl={ setCoverUrl } setBook={ setBook } />
+                        <Included t={ t } book={ book } setBook={ setBook } />
+                    </div>
+                    { sideTab === 'contents' && <Contents t={ t } book={ book } sections={ sections } current={ shown } onPick={ showSection } /> }
                 </aside>
 
-                <div className="bf-editor-main">
+                <div className="bf-editor-main" ref={ main }>
                     <SectionView
                         key={ shown }
                         t={ t }
@@ -255,6 +321,7 @@ function Editor() {
                         selected={ selected }
                         onSelect={ select }
                         onPick={ showSection }
+                        onPage={ setPage }
                         edit={ edit }
                     />
                 </div>
@@ -277,7 +344,9 @@ function Editor() {
 }
 
 // Optional details a person fills in; the EPUB leaves out the empty ones.
-const DETAILS = ['translator', 'date', 'publisher', 'source', 'rights', 'description'];
+const DETAILS = ['translator', 'date', 'publisher', 'source', 'rights', 'description', 'colophon'];
+const TEXT_BOXES = { description: 3, colophon: 6 };
+
 
 // Title, author, language, the details and cover.
 function BookDetails({ t, id, book, coverUrl, setCoverUrl, setBook }) {
@@ -345,18 +414,32 @@ function BookDetails({ t, id, book, coverUrl, setCoverUrl, setBook }) {
                 )) }
             </select>
             { DETAILS.map((field) => {
-                const Input = field === 'description' ? 'textarea' : 'input';
+                const label = <label className="form-label small fw-medium mb-1 mt-2" htmlFor={ `bf-${field}` }>{ t.editor.details[field] }</label>;
+                // Set by the rights check (Public domain once it's free), not typed here.
+                if (field === 'rights') {
+                    return (
+                        <div key={ field }>
+                            <span className="form-label small fw-medium mb-1 mt-2 d-block">{ t.editor.details.rights }</span>
+                            <div className="bf-rights-field">
+                                <span>{ metadata.rights ? t.editor.rightsOptions[metadata.rights] || metadata.rights : t.editor.rightsNotSet }</span>
+                                <Link to={ `/convert/${id}/rights` }>{ t.editor.checkRights }</Link>
+                            </div>
+                        </div>
+                    );
+                }
+                const Input = TEXT_BOXES[field] ? 'textarea' : 'input';
                 return (
                     <div key={ field }>
-                        <label className="form-label small fw-medium mb-1 mt-2" htmlFor={ `bf-${field}` }>{ t.editor.details[field] }</label>
+                        { label }
                         <Input
                             id={ `bf-${field}` }
                             className="form-control form-control-sm"
-                            rows={ field === 'description' ? 3 : undefined }
+                            rows={ TEXT_BOXES[field] }
                             value={ metadata[field] || '' }
                             placeholder={ t.editor.detailPlaceholders[field] }
                             onChange={ (e) => set(field, e.target.value || null) }
                         />
+                        { field === 'colophon' && <div className="form-text small">{ t.editor.colophonHint }</div> }
                     </div>
                 );
             }) }
@@ -440,7 +523,7 @@ function Contents({ t, book, sections, current, onPick }) {
 
 // One section: its heading and paragraphs, the tools to include or leave out many at
 // once, and the editing of the selected block.
-function SectionView({ t, book, sections, index, range, selected, onSelect, onPick, edit }) {
+function SectionView({ t, book, sections, index, range, selected, onSelect, onPick, onPage, edit }) {
     const blocks = book.blocks.slice(range.start, range.end);
     const first = blocks[0];
     const pages = pageRange(blocks);
@@ -466,6 +549,19 @@ function SectionView({ t, book, sections, index, range, selected, onSelect, onPi
         });
         anchor.current = at;
     }
+
+    // Reading straight through: the PDF turns to the page whose mark scrolls past the
+    // top of the screen. A paragraph that's opened moves it too (select()).
+    const page = useRef(null);
+    useEffect(() => {
+        if (!window.IntersectionObserver || !page.current) return undefined;
+        const observer = new IntersectionObserver((entries) => {
+            const passed = entries.filter((entry) => entry.isIntersecting);
+            if (passed.length) onPage(Number(passed[passed.length - 1].target.dataset.page));
+        }, { rootMargin: '0px 0px -75% 0px' });
+        page.current.querySelectorAll('.bf-page-mark').forEach((mark) => observer.observe(mark));
+        return () => observer.disconnect();
+    }, [onPage, blocks.length]);
 
     function stopPicking() {
         setPicking(false);
@@ -526,15 +622,18 @@ function SectionView({ t, book, sections, index, range, selected, onSelect, onPi
 
             { blocks.length === 0 && <p className="bf-muted">{ t.editor.empty }</p> }
 
-            <div className={ `bf-blocks ${picking ? 'picking' : ''}` }>
+            <p className="bf-page-hint">{ t.editor.pageHint }</p>
+            <div ref={ page } className={ `bf-blocks ${picking ? 'picking' : ''}` }>
                 { blocks.map((block, offset) => {
                     const at = range.start + offset;
                     const next = book.blocks[at + 1];
+                    const before = blocks.slice(0, offset).reverse().find((b) => b.page > 0);
                     return (
                         <Block
                             key={ block.id }
                             t={ t }
                             block={ block }
+                            pageMark={ block.page > 0 && block.page !== before?.page ? block.page : 0 }
                             picking={ picking }
                             picked={ picked.has(at) }
                             selected={ !picking && selected === at }
@@ -565,127 +664,140 @@ function SectionView({ t, book, sections, index, range, selected, onSelect, onPi
     );
 }
 
-function Block({ t, block, picking, picked, selected, canJoin, onClick, onInclude, edit }) {
+// One block as part of the page: read as the book reads, and edited in place once
+// it's clicked. `pageMark` is the PDF page it starts, when that's a new page.
+function Block({ t, block, pageMark, picking, picked, selected, canJoin, onClick, onInclude, edit }) {
     const heading = block.type === 'heading';
     const picture = block.type === 'picture';
+    const ref = useRef(null);
     const textarea = useRef(null);
     const tags = [];
     if (block.role !== 'body') tags.push(t.editor.roles[block.role] || block.role);
-    if (picture) tags.push(t.editor.picture);
     if (block.verse) tags.push(t.editor.verse);
     if (block.epigraph) tags.push(t.editor.epigraph);
     const notes = block.notes ? Object.keys(block.notes).length : 0;
     if (notes) tags.push(fill(t.editor.notesCount, { n: notes }));
 
-    const classes = ['bf-block-card', block.type];
+    const classes = ['bf-block', block.type];
     if (!block.include) classes.push('out');
     if (selected) classes.push('selected');
     if (picked) classes.push('picked');
+    if (block.verse) classes.push('verse');
+    if (block.epigraph) classes.push('epigraph');
 
     const text = block.verse && block.lines.length ? block.lines.join('\n') : block.text;
     const stop = (event) => event.stopPropagation();
 
+    // The selected block stays in sight as ↑ and ↓ move through the section.
+    useEffect(() => {
+        if (selected) ref.current?.scrollIntoView?.({ block: 'nearest' });
+    }, [selected]);
+
+    // The text box grows with its text, so editing looks like the page.
+    useEffect(() => {
+        const box = textarea.current;
+        if (!box) return;
+        box.style.height = 'auto';
+        box.style.height = `${box.scrollHeight}px`;
+    }, [text, selected]);
+
     return (
-        <article className={ classes.join(' ') } onClick={ onClick }>
-            { picking ? (
+        <article ref={ ref } className={ classes.join(' ') } onClick={ onClick }>
+            { pageMark > 0 && <span className="bf-page-mark" data-page={ pageMark }>{ t.editor.page } { pageMark }</span> }
+            { picking && (
                 <input className="form-check-input bf-pick" type="checkbox" aria-label={ t.editor.selectParagraph } checked={ picked } readOnly tabIndex={ -1 } />
-            ) : (
-                <div className="form-check form-switch m-0" onClick={ stop }>
-                    <input
-                        className="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        aria-label={ t.editor.include }
-                        checked={ block.include }
-                        onChange={ (e) => onInclude(e.target.checked) }
-                    />
+            ) }
+            { (!block.include || (tags.length > 0 && (selected || block.role !== 'body'))) && (
+                <div className="bf-block-tags">
+                    { !block.include && <span className="bf-tag bf-tag-out">{ t.editor.leftOut }</span> }
+                    { (selected ? tags : tags.slice(0, block.role !== 'body' ? 1 : 0)).map((tag) => <span className="bf-tag" key={ tag }>{ tag }</span>) }
                 </div>
             ) }
 
-            <div className="bf-block-body">
-                { (tags.length > 0 || !block.include) && (
-                    <div className="bf-block-tags">
-                        { !block.include && <span className="bf-tag bf-tag-out">{ t.editor.leftOut }</span> }
-                        { tags.map((tag) => <span className="bf-tag" key={ tag }>{ tag }</span>) }
+            { selected && (
+                <div className="bf-block-bar" onClick={ stop }>
+                    <div className="form-check form-switch m-0 bf-include">
+                        <input
+                            id={ `bf-include-${block.id}` }
+                            className="form-check-input"
+                            type="checkbox"
+                            role="switch"
+                            aria-label={ t.editor.include }
+                            checked={ block.include }
+                            onChange={ (e) => onInclude(e.target.checked) }
+                        />
+                        <label className="form-check-label small" htmlFor={ `bf-include-${block.id}` } aria-hidden="true">{ t.editor.inEpub }</label>
                     </div>
-                ) }
+                    { !picture && (
+                        <select
+                            className="form-select form-select-sm bf-type"
+                            aria-label={ t.editor.type }
+                            value={ heading ? String(block.level) : 'text' }
+                            onChange={ (e) => edit.setType(e.target.value) }
+                        >
+                            <option value="text">{ t.editor.kinds.text }</option>
+                            { LEVELS.map((level) => (
+                                <option key={ level } value={ level }>
+                                    { level === 1 ? t.editor.kinds.outermost : level === 6 ? t.editor.kinds.subheading : fill(t.editor.kinds.heading, { n: level }) }
+                                </option>
+                            )) }
+                        </select>
+                    ) }
+                    { block.type === 'text' && (
+                        <>
+                            <button type="button" className="btn btn-sm btn-ghost" onClick={ edit.headingAbove }>{ t.editor.headingAbove }</button>
+                            <button type="button" className="btn btn-sm btn-ghost" onClick={ () => edit.split(textarea.current?.selectionStart ?? 0) }>{ t.editor.split }</button>
+                            { canJoin && <button type="button" className="btn btn-sm btn-ghost" onClick={ edit.join }>{ t.editor.join }</button> }
+                        </>
+                    ) }
+                </div>
+            ) }
 
-                { picture ? (
-                    <img className="bf-block-picture" src={ `data:image/jpeg;base64,${block.data}` } alt={ t.editor.picture } />
-                ) : selected ? (
-                    <div className="bf-block-edit" onClick={ stop }>
-                        <div className="bf-block-fields">
-                            <select
-                                className="form-select form-select-sm bf-type"
-                                aria-label={ t.editor.type }
-                                value={ heading ? String(block.level) : 'text' }
-                                onChange={ (e) => edit.setType(e.target.value) }
-                            >
-                                <option value="text">{ t.editor.kinds.text }</option>
-                                { LEVELS.map((level) => (
-                                    <option key={ level } value={ level }>
-                                        { level === 1 ? t.editor.kinds.outermost : level === 6 ? t.editor.kinds.subheading : fill(t.editor.kinds.heading, { n: level }) }
-                                    </option>
-                                )) }
-                            </select>
-                            { heading && (
-                                <>
-                                    <input
-                                        className="form-control form-control-sm bf-label"
-                                        aria-label={ t.editor.label }
-                                        placeholder={ t.editor.labelPlaceholder }
-                                        value={ block.label }
-                                        onChange={ (e) => edit.change({ label: e.target.value }) }
-                                    />
-                                    <input
-                                        className="form-control form-control-sm bf-title-input"
-                                        aria-label={ t.editor.title }
-                                        placeholder={ t.editor.titlePlaceholder }
-                                        value={ block.title || '' }
-                                        onChange={ (e) => edit.change({ title: e.target.value || null }) }
-                                    />
-                                </>
-                            ) }
-                        </div>
-
-                        { heading ? (
-                            <p className="bf-block-note">{ t.editor.headingNote }</p>
-                        ) : (
-                            <>
-                                <textarea
-                                    ref={ textarea }
-                                    className="form-control bf-block-textarea"
-                                    aria-label={ t.editor.paragraphText }
-                                    value={ text }
-                                    rows={ Math.min(12, Math.max(3, Math.ceil(text.length / 70))) }
-                                    onChange={ (e) => {
-                                        const value = e.target.value;
-                                        if (block.verse && block.lines.length) {
-                                            const lines = value.split('\n');
-                                            edit.change({ lines, text: lines.join(' ') });
-                                        } else {
-                                            edit.change({ text: value });
-                                        }
-                                    } }
-                                />
-                                <div className="bf-block-tools">
-                                    <button type="button" className="btn btn-sm btn-ghost" onClick={ edit.headingAbove }>{ t.editor.headingAbove }</button>
-                                    <button type="button" className="btn btn-sm btn-ghost" onClick={ () => edit.split(textarea.current?.selectionStart ?? 0) }>{ t.editor.split }</button>
-                                    { canJoin && <button type="button" className="btn btn-sm btn-ghost" onClick={ edit.join }>{ t.editor.join }</button> }
-                                </div>
-                            </>
-                        ) }
-                    </div>
-                ) : heading ? (
-                    <div className="bf-block-heading">
-                        <span className="bf-level">H{ block.level }</span>
-                        <span className="fw-semibold">{ headingText(block) || t.editor.untitled }</span>
+            { picture ? (
+                <img className="bf-block-picture" src={ `data:image/jpeg;base64,${block.data}` } alt={ t.editor.picture } />
+            ) : heading ? (
+                selected ? (
+                    <div className="bf-heading-edit" onClick={ stop }>
+                        <input
+                            className="form-control bf-label"
+                            aria-label={ t.editor.label }
+                            placeholder={ t.editor.labelPlaceholder }
+                            value={ block.label }
+                            onChange={ (e) => edit.change({ label: e.target.value }) }
+                        />
+                        <input
+                            className="form-control bf-title-input"
+                            aria-label={ t.editor.title }
+                            placeholder={ t.editor.titlePlaceholder }
+                            value={ block.title || '' }
+                            onChange={ (e) => edit.change({ title: e.target.value || null }) }
+                        />
+                        <p className="bf-block-note">{ t.editor.headingNote }</p>
                     </div>
                 ) : (
-                    <p className={ `bf-block-text clamp ${block.verse ? 'verse' : ''}` }><Styled text={ text } /></p>
-                ) }
-            </div>
-            { block.page > 0 && <span className="bf-block-page">{ t.editor.page } { block.page }</span> }
+                    <h2 className={ `bf-page-heading level-${block.level}` }>{ headingText(block) || t.editor.untitled }</h2>
+                )
+            ) : selected ? (
+                <textarea
+                    ref={ textarea }
+                    className="bf-block-textarea"
+                    aria-label={ t.editor.paragraphText }
+                    value={ text }
+                    rows={ 1 }
+                    onClick={ stop }
+                    onChange={ (e) => {
+                        const value = e.target.value;
+                        if (block.verse && block.lines.length) {
+                            const lines = value.split('\n');
+                            edit.change({ lines, text: lines.join(' ') });
+                        } else {
+                            edit.change({ text: value });
+                        }
+                    } }
+                />
+            ) : (
+                <p className="bf-block-text"><Styled text={ text } /></p>
+            ) }
         </article>
     );
 }

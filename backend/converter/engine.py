@@ -12,8 +12,8 @@ from django.core.files.base import ContentFile
 from django.db import connection
 from booksmith import STEPS, Book, ConvertError, HeadingBlock, write_book
 from booksmith.book import GIVEN_COVER, NO_COVER
-from booksmith.cover import load_cover
-from booksmith.epub.writer import split_long
+from booksmith.output.cover import load_cover
+from booksmith.output.epub.writer import split_long
 
 from . import isolated
 from .models import Conversion
@@ -58,15 +58,23 @@ def read(pk) -> None:
         try:
             # The cover is kept as an image file, not as base64 in the JSON.
             data, cover = isolated.read_book(conversion.pdf.path, limits("read"), progress)
+            failure = None
         except ConvertError as e:
+            failure = str(e)
+        # Reading takes a while, and the rights may have been answered meanwhile: save
+        # the result on the conversion as it is now, not as it was.
+        conversion = Conversion.objects.get(pk=pk)
+        if failure is not None:
             conversion.status = "failed"
-            conversion.error = str(e)
+            conversion.error = failure
         else:
             if cover:
                 conversion.cover.save("cover.jpg", ContentFile(cover), save=False)
             if settings.PUBLISHER:
                 data["metadata"]["publisher"] = settings.PUBLISHER
-            conversion.book = data
+            if colophon := end_page_template():
+                data["metadata"]["colophon"] = colophon
+            conversion.set_book(data)
             conversion.status = "ready"
             conversion.step = len(READING_STEPS) - 1
         conversion.save()
@@ -77,6 +85,12 @@ def read(pk) -> None:
         # A thread has its own database connection; close it when done.
         if settings.CONVERTER_BACKGROUND:
             connection.close()
+
+
+def end_page_template() -> str | None:
+    """The text a new book's end page starts with, read fresh so edits apply at once."""
+    path = Path(settings.END_PAGE_TEMPLATE)
+    return (path.read_text(encoding="utf-8").strip() or None) if path.is_file() else None
 
 
 def load_book(data: dict, cover=None) -> Book:
@@ -122,8 +136,8 @@ def save_book(conversion: Conversion, data: dict) -> list[str]:
             block["data"] = pictures.get(block.get("id"), "")
     data = {**data, "cover": None, "cover_source": conversion.book["cover_source"]}
     book = Book.from_dict(data)
-    conversion.book = data
-    conversion.save(update_fields=["book", "updated_at"])
+    conversion.set_book(data)
+    conversion.save(update_fields=["book", "title", "author", "updated_at"])
     return book.problems()
 
 

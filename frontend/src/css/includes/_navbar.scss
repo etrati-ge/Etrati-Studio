@@ -3,24 +3,30 @@
     position: sticky;
     top: 0;
     z-index: 1030;
-    background: var(--bf-surface);
+    background: var(--bf-bg);
     border-bottom: 1px solid var(--bf-line);
 }
 
 .bf-navbar-inner {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 18px;
+    max-width: var(--bf-page-width);
     min-height: calc(var(--bf-nav-height) - 1px);
+    margin: 0 auto;
+    padding: 0 var(--bf-gutter);
+
+    @media (max-width: 600px) {
+        gap: 10px;
+    }
 }
 
 .bf-brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     color: var(--bf-text);
-    font-family: var(--bf-font-display);
-    font-size: 1.35rem;
+    font-size: 16px;
     font-weight: 700;
     text-decoration: none;
 
@@ -30,13 +36,71 @@
     }
 }
 
+.bf-brand-studio {
+    color: var(--bf-muted);
+    font-weight: 500;
+}
+
+// Phones keep only the mark, so the sections and New book fit beside it.
+.bf-brand-name {
+    @media (max-width: 600px) {
+        display: none;
+    }
+}
+
 .bf-brand-mark {
+    width: 32px;
+    height: 32px;
+    font-size: 22px;
+}
+
+.bf-sections {
+    display: flex;
+    gap: 2px;
+
+    a {
+        padding: 6px 12px;
+        border-radius: 6px;
+        color: var(--bf-muted);
+        font-weight: 500;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover {
+            color: var(--bf-text);
+            opacity: 1;
+        }
+
+        &.on {
+            color: var(--bf-text);
+            background: var(--bf-surface);
+            box-shadow: inset 0 0 0 1px var(--bf-line);
+        }
+    }
+
+    @media (max-width: 600px) {
+        a {
+            padding: 6px 8px;
+        }
+    }
+}
+
+.bf-new {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--bf-cobalt);
-    color: #fff;
+    gap: 6px;
+
+    // Phones: just the plus; the label stays for screen readers.
+    @media (max-width: 600px) {
+        padding: 8px 10px;
+
+        .bf-new-label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
 }

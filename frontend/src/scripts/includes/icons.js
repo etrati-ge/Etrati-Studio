@@ -57,3 +57,7 @@ export const Close = (props) => (
 export const ChevronRight = (props) => (
     <Icon { ...props }><path d="m9 6 6 6-6 6" /></Icon>
 );
+
+export const Plus = (props) => (
+    <Icon { ...props }><path d="M12 5v14" /><path d="M5 12h14" /></Icon>
+);

@@ -8,10 +8,9 @@ import booksmith
 import pymupdf
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
-from django.utils import timezone
 from booksmith import Book, ConvertError
 
-from . import cleanup, engine, isolated
+from . import engine, isolated
 from .models import Conversion
 
 MEDIA = tempfile.mkdtemp(prefix="etrati-studio-test-media-")
@@ -77,6 +76,24 @@ class ConversionTests(TestCase):
 
         self.assertIsNone(Conversion.objects.get(pk=data["id"]).book["metadata"]["publisher"])
 
+    def test_a_new_book_starts_with_the_end_page_template(self):
+        template = Path(MEDIA) / "end-page.txt"
+        template.write_text("Proofread by ____.\n\nSet in Noto Serif Georgian.\n", encoding="utf-8")
+        with override_settings(END_PAGE_TEMPLATE=template):
+            data = self.client.post("/api/convert/", {"pdf": upload()}).json()
+
+        colophon = Conversion.objects.get(pk=data["id"]).book["metadata"]["colophon"]
+        self.assertEqual(colophon, "Proofread by ____.\n\nSet in Noto Serif Georgian.")
+
+    def test_an_empty_or_missing_template_gives_no_end_page(self):
+        empty = Path(MEDIA) / "empty-end-page.txt"
+        empty.write_text("\n", encoding="utf-8")
+        for template in (empty, Path(MEDIA) / "missing.txt"):
+            with override_settings(END_PAGE_TEMPLATE=template):
+                data = self.client.post("/api/convert/", {"pdf": upload()}).json()
+
+            self.assertIsNone(Conversion.objects.get(pk=data["id"]).book["metadata"].get("colophon"))
+
     def test_a_book_that_cant_be_read_fails(self):
         with mock.patch("converter.isolated.read_book", side_effect=ConvertError("no text in this PDF")):
             data = self.client.post("/api/convert/", {"pdf": upload()}).json()
@@ -139,9 +156,16 @@ class ConversionTests(TestCase):
         self.assertEqual(data["status"], "failed")
         self.assertEqual(Conversion.objects.get(pk=data["id"]).error, isolated.TOO_MUCH)
 
-    def test_upload_only_accepts_post(self):
-        response = self.client.get("/api/convert/")
-        self.assertEqual(response.status_code, 405)
+    def test_books_are_listed_without_their_data(self):
+        first = self.client.post("/api/convert/", {"pdf": upload("First.pdf")}).json()
+        second = self.client.post("/api/convert/", {"pdf": upload("Second.pdf")}).json()
+
+        books = self.client.get("/api/convert/").json()["books"]
+
+        self.assertEqual([b["id"] for b in books], [second["id"], first["id"]])
+        self.assertEqual(books[0]["stage"], "rights")
+        self.assertEqual(books[0]["title"], Conversion.objects.get(pk=second["id"]).book["metadata"]["title"])
+        self.assertNotIn("book", books[0])
 
     def test_info_gives_the_installed_engine_version(self):
         self.assertEqual(self.client.get("/api/info").json(), {"engine": booksmith.__version__})
@@ -384,51 +408,160 @@ class EditorTests(TestCase):
 
 
 @override_settings(MEDIA_ROOT=MEDIA, CONVERTER_BACKGROUND=False)
-class CleanupTests(TestCase):
-    def setUp(self):
-        self.id = self.client.post("/api/convert/", {"pdf": upload()}).json()["id"]
-        self.folder = Path(Conversion.objects.get(pk=self.id).pdf.path).parent
+class SavedBookTests(TestCase):
+    def add(self, name="book.pdf"):
+        return self.client.post("/api/convert/", {"pdf": upload(name)}).json()
 
-    def later(self, delta):
-        """Run the cleanup as if `delta` had passed."""
-        with mock.patch("converter.cleanup.timezone.now", return_value=timezone.now() + delta):
-            return cleanup.remove_left()
+    def free(self, book, **answers):
+        """Answer the rights questions: by default, an author long dead and nothing else."""
+        answers = {"author_died": 1900, "translation": False, "editor_additions": False, "posthumous": False, **answers}
+        return self.client.put(f"/api/convert/{book['id']}/rights", answers, content_type="application/json").json()
 
-    def exists(self):
-        return Conversion.objects.filter(pk=self.id).exists()
+    def number(self, book):
+        conversion = Conversion.objects.get(pk=book["id"])
+        conversion.give_number()
+        return conversion
 
-    def test_a_left_conversion_goes_after_the_grace(self):
-        self.assertEqual(self.client.post(f"/api/convert/{self.id}/left").status_code, 204)
+    def test_a_new_book_has_no_number_and_keeps_booksmiths_identifier(self):
+        book = self.add()
 
-        self.assertEqual(self.later(cleanup.GRACE / 2), 0)
-        self.assertEqual(self.later(cleanup.GRACE * 2), 1)
-        self.assertFalse(self.exists())
-        self.assertFalse(self.folder.exists())
+        self.assertIsNone(book["number"])
+        identifier = Conversion.objects.get(pk=book["id"]).book["metadata"]["identifier"]
+        self.assertFalse(identifier.startswith("etrati-"))
 
-    def test_a_reload_keeps_it(self):
-        self.client.post(f"/api/convert/{self.id}/left")
-        self.client.post(f"/api/convert/{self.id}/seen")
+    def test_numbers_are_given_in_order_once_and_become_the_identifier(self):
+        first, second = self.number(self.add()), self.number(self.add())
 
-        self.later(cleanup.GRACE * 2)
+        self.assertEqual(second.number, first.number + 1)
+        self.assertEqual(second.book["metadata"]["identifier"], f"etrati-{second.number}")
+        second.give_number()
+        self.assertEqual(Conversion.objects.get(pk=second.pk).number, first.number + 1)
 
-        self.assertTrue(self.exists())
+    def test_a_deleted_books_number_is_never_given_again(self):
+        first = self.number(self.add())
+        self.client.delete(f"/api/convert/{first.pk}")
 
-    def test_an_open_page_keeps_it_and_a_silent_one_doesnt(self):
-        self.assertEqual(self.later(cleanup.EXPIRY / 2), 0)
-        self.later(cleanup.EXPIRY * 2)
-        self.assertFalse(self.exists())
+        self.assertEqual(self.number(self.add()).number, first.number + 1)
 
-    def test_a_book_being_read_is_left_alone_unless_stuck(self):
-        Conversion.objects.filter(pk=self.id).update(status="reading")
-        self.later(cleanup.EXPIRY * 2)
-        self.assertTrue(self.exists())
-        self.later(cleanup.STUCK * 2)
-        self.assertFalse(self.exists())
+    def test_deleting_a_book_removes_its_files(self):
+        book = self.add()
+        folder = Path(Conversion.objects.get(pk=book["id"]).pdf.path).parent
 
-    def test_a_gone_conversion_is_404(self):
-        self.later(cleanup.EXPIRY * 2)
-        self.assertEqual(self.client.post(f"/api/convert/{self.id}/seen").status_code, 404)
-        self.assertEqual(self.client.get(f"/api/convert/{self.id}").status_code, 404)
+        self.client.delete(f"/api/convert/{book['id']}")
+
+        self.assertFalse(folder.exists())
+        self.assertEqual(self.client.get(f"/api/convert/{book['id']}").status_code, 404)
+
+    def test_the_title_and_a_given_identifier_follow_every_save(self):
+        book = self.add()
+        url = f"/api/convert/{book['id']}/book"
+        number = self.number(book).number
+        data = self.client.get(url).json()["book"]
+        data["metadata"].update(title="Renamed", identifier="urn:uuid:something-else")
+
+        self.client.put(url, data, content_type="application/json")
+
+        conversion = Conversion.objects.get(pk=book["id"])
+        self.assertEqual(conversion.title, "Renamed")
+        self.assertEqual(conversion.book["metadata"]["identifier"], f"etrati-{number}")
+
+    def test_a_new_book_starts_with_its_rights(self):
+        self.assertEqual(self.add()["stage"], "rights")
+
+    def test_a_free_book_goes_on_to_editing_as_public_domain(self):
+        book = self.add()
+
+        data = self.free(book)
+
+        self.assertEqual(data["verdict"]["verdict"], "free")
+        self.assertEqual(data["verdict"]["free_from"], "1971-01-01")
+        self.assertEqual(data["book"]["stage"], "editing")
+        self.assertEqual(Conversion.objects.get(pk=book["id"]).book["metadata"]["rights"], "Public domain")
+
+    def test_a_book_not_free_yet_stays_with_its_date_and_loses_public_domain(self):
+        book = self.add()
+        self.free(book)
+
+        data = self.free(book, author_died=1990)
+
+        self.assertEqual((data["verdict"]["verdict"], data["verdict"]["free_from"]), ("not_free", "2061-01-01"))
+        self.assertEqual(data["book"]["stage"], "rights")
+        self.assertIsNone(Conversion.objects.get(pk=book["id"]).book["metadata"]["rights"])
+        self.assertEqual(self.client.get("/api/convert/").json()["books"][0]["free_from"], "2061-01-01")
+
+    def test_the_answers_and_verdict_are_kept(self):
+        book = self.add()
+        self.free(book, author_source="National Library catalogue", posthumous=True)
+
+        data = self.client.get(f"/api/convert/{book['id']}/rights").json()
+
+        self.assertEqual(data["answers"]["author_source"], "National Library catalogue")
+        self.assertEqual((data["verdict"]["verdict"], data["verdict"]["reasons"]), ("unclear", ["posthumous"]))
+
+    def test_a_book_whose_date_has_come_is_judged_again(self):
+        book = self.add()
+        self.free(book, author_died=1990)
+        Conversion.objects.filter(pk=book["id"]).update(rights_free_from="2000-01-01")
+
+        with mock.patch("converter.rights.date") as fake:
+            fake.today.return_value = __import__("datetime").date(2062, 1, 1)
+            fake.side_effect = lambda *a, **k: __import__("datetime").date(*a, **k)
+            books = self.client.get("/api/convert/").json()["books"]
+
+        self.assertEqual((books[0]["rights"], books[0]["stage"]), ("free", "editing"))
+
+    def test_answers_given_while_reading_are_kept(self):
+        def read_book(path, limits, progress):
+            pk = Conversion.objects.get().pk
+            self.client.put(f"/api/convert/{pk}/rights", {"author_died": 1900}, content_type="application/json")
+            return real_read(path, limits, progress)
+
+        real_read = isolated.read_book
+        with mock.patch("converter.isolated.read_book", side_effect=read_book):
+            book = self.add()
+
+        self.assertEqual(Conversion.objects.get(pk=book["id"]).rights["author_died"], 1900)
+
+    def test_only_a_free_book_can_be_ready(self):
+        book = self.add()
+        response = self.client.post(f"/api/convert/{book['id']}/stage", {"stage": "ready"}, content_type="application/json")
+        self.assertEqual((response.status_code, response.json()["error"]), (409, "rights"))
+
+    def test_a_book_without_problems_can_be_marked_ready_and_back(self):
+        book = self.add()
+        self.free(book)
+        url = f"/api/convert/{book['id']}/stage"
+
+        response = self.client.post(url, {"stage": "ready"}, content_type="application/json")
+        self.assertEqual(response.json()["stage"], "ready")
+        response = self.client.post(url, {"stage": "editing"}, content_type="application/json")
+        self.assertEqual(response.json()["stage"], "editing")
+
+    def test_a_book_with_problems_cant_be_ready(self):
+        book = self.add()
+        self.free(book)
+        conversion = Conversion.objects.get(pk=book["id"])
+        conversion.book["metadata"]["date"] = "sometime"
+        conversion.save()
+
+        response = self.client.post(f"/api/convert/{book['id']}/stage", {"stage": "ready"}, content_type="application/json")
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["error"], "problems")
+
+    def test_only_the_stages_the_studio_can_reach_are_set(self):
+        book = self.add()
+        response = self.client.post(f"/api/convert/{book['id']}/stage", {"stage": "published"}, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_the_source_pdf_downloads(self):
+        book = self.add("My Book.pdf")
+
+        response = self.client.get(f"/api/convert/{book['id']}/pdf")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(b"".join(response.streaming_content).startswith(b"%PDF"))
+        self.assertIn("My%20Book.pdf", response["Content-Disposition"])
 
 
 class IsolatedTests(TestCase):

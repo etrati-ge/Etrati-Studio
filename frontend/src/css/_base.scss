@@ -16,7 +16,9 @@ a {
 }
 
 .container {
-    max-width: 1160px;
+    max-width: var(--bf-page-width);
+    padding-right: var(--bf-gutter);
+    padding-left: var(--bf-gutter);
 }
 
 // Each page fades in as it opens (app.js keys it by address).
@@ -60,8 +62,10 @@ a {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    // The space between the navbar and the footer, so the page never scrolls just to
+    // show the footer
+    flex: 1;
     width: 100%;
-    min-height: calc(100dvh - var(--bf-nav-height));
 
     @media (max-width: 575.98px) {
         --bf-fill-pad: clamp(16px, 3vh, 32px);
@@ -100,10 +104,10 @@ a {
     }
 }
 
-// A one-screen page has the same room above and below, less on short screens.
+// A one-screen page has the same room above and below as at its sides.
 .bf-section.bf-fill {
-    padding-top: var(--bf-fill-pad);
-    padding-bottom: var(--bf-fill-pad);
+    padding-top: var(--bf-gutter);
+    padding-bottom: var(--bf-gutter);
 }
 
 // A page's title and lead (includes/page.js), with what sits beside them on the right;

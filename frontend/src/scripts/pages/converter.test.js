@@ -42,9 +42,9 @@ async function renderAt(path) {
 
 beforeEach(() => localStorage.clear());
 
-test('the upload page refuses a file that is not a PDF', async () => {
-    mockApi({});
-    await renderAt('/convert');
+test('a new book refuses a file that is not a PDF', async () => {
+    mockApi({ '/api/convert/': [{ body: { books: [] } }] });
+    await renderAt('/new');
     const input = document.querySelector('#bf-pdf');
     const file = new File(['hello'], 'notes.txt', { type: 'text/plain' });
 
@@ -86,5 +86,5 @@ test('an unknown conversion shows a not-found message', async () => {
     mockApi({ [`/api/convert/${ID}`]: [{ status: 404, body: { error: 'not_found' } }] });
     await renderAt(`/convert/${ID}`);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('This conversion doesn’t exist.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('This book doesn’t exist.');
 });

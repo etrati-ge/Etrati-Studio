@@ -86,21 +86,35 @@ export function getInfo() {
     return getJson('/api/info');
 }
 
+// Every book, most recently changed first, without its text.
+export async function listBooks() {
+    return (await getJson('/api/convert/')).books;
+}
+
+export async function deleteBook(id) {
+    await request(`/api/convert/${id}`, { method: 'DELETE', headers: { 'X-CSRFToken': await csrfToken() } });
+}
+
+// Moves the book to another stage ('editing' or 'ready'); answers with the book.
+export function setStage(id, stage) {
+    return send('POST', `/api/convert/${id}/stage`, { body: JSON.stringify({ stage }), headers: { 'Content-Type': 'application/json' } });
+}
+
+export function getRights(id) {
+    return getJson(`/api/convert/${id}/rights`);
+}
+
+// Saves the rights answers; answers with them, their verdict and the book.
+export function saveRights(id, answers) {
+    return send('PUT', `/api/convert/${id}/rights`, { body: JSON.stringify(answers), headers: { 'Content-Type': 'application/json' } });
+}
+
+export function pdfUrl(id) {
+    return `/api/convert/${id}/pdf`;
+}
+
 export function getConversion(id) {
     return getJson(`/api/convert/${id}`);
-}
-
-// The conversion's page is still open.
-export function markSeen(id) {
-    return send('POST', `/api/convert/${id}/seen`);
-}
-
-// The conversion's page is closing. A beacon still gets through as the page goes;
-// it can't set headers, so the CSRF token goes in the form instead.
-export function markLeft(id) {
-    const form = new FormData();
-    form.append('csrfmiddlewaretoken', cookie('csrftoken'));
-    navigator.sendBeacon?.(`/api/convert/${id}/left`, form);
 }
 
 export function getBook(id) {
@@ -125,6 +139,16 @@ export async function getBookFile(id, format) {
     const disposition = response.headers.get('Content-Disposition') || '';
     const match = disposition.match(/filename\*=UTF-8''([^;]+)/);
     return { blob: await response.blob(), filename: match ? decodeURIComponent(match[1]) : `book.${format}` };
+}
+
+// Saves the book as a file ('epub' or 'json') on this computer.
+export async function downloadBookFile(id, format) {
+    const { blob, filename } = await getBookFile(id, format);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
 }
 
 // Replaces the cover with an image file; answers with the new cover's address.

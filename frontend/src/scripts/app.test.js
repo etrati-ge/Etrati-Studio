@@ -18,12 +18,18 @@ async function renderAt(path) {
 
 beforeEach(() => {
     localStorage.clear();
-    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({}) }));
+    global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ books: [] }) }));
 });
 
-test('the site opens straight on the converter', async () => {
+test('the site opens on the books', async () => {
     await renderAt('/');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Drop in a book.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Books');
+    expect(screen.getByText('No books yet. Add the first one.')).toBeInTheDocument();
+});
+
+test('the old converter address opens a new book', async () => {
+    await renderAt('/convert');
+    expect(document.querySelector('#bf-pdf')).not.toBeNull();
 });
 
 test('the footer shows the installed Booksmith version', async () => {
@@ -36,7 +42,7 @@ test('the page is in English, even where Georgian was picked before', async () =
     localStorage.setItem('lang', 'ka');
     await renderAt('/');
     expect(screen.queryByRole('button', { name: 'ქა' })).toBeNull();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Drop in a book.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Books');
     expect(document.documentElement.lang).toBe('en');
 });
 

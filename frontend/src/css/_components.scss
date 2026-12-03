@@ -2,6 +2,13 @@
 
 .btn {
     --bs-btn-font-weight: 600;
+    // Centred in a fixed height, so every button is as tall as the fields beside it
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--bf-control);
+    --bs-btn-padding-y: 0;
     --bs-btn-border-radius: 999px;
     transition: color var(--bf-fast) var(--bf-ease), background-color var(--bf-fast) var(--bf-ease),
         border-color var(--bf-fast) var(--bf-ease), box-shadow var(--bf-fast) var(--bf-ease),
@@ -62,8 +69,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: var(--bf-control);
+    height: var(--bf-control);
     border-radius: 999px;
     border: 1px solid var(--bf-line-strong);
     background: transparent;
@@ -81,13 +88,14 @@
 
 .bf-seg {
     display: inline-flex;
+    height: var(--bf-control);
     padding: 3px;
     border-radius: 999px;
     background: var(--bf-pill);
 
     button {
         min-width: 44px;
-        height: 36px;
+        height: 100%;
         padding: 0 10px;
         border: 0;
         border-radius: 999px;
@@ -212,4 +220,56 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+}
+
+// The main action: ink, the darkest colour of the page (light on dark in dark mode)
+.btn-ink {
+    --bs-btn-color: var(--bf-on-ink);
+    --bs-btn-bg: var(--bf-text);
+    --bs-btn-border-color: var(--bf-text);
+    --bs-btn-hover-color: var(--bf-on-ink);
+    --bs-btn-hover-bg: var(--bf-text);
+    --bs-btn-hover-border-color: var(--bf-text);
+    --bs-btn-active-color: var(--bf-on-ink);
+    --bs-btn-active-bg: var(--bf-text);
+    --bs-btn-active-border-color: var(--bf-text);
+    --bs-btn-disabled-color: var(--bf-on-ink);
+    --bs-btn-disabled-bg: var(--bf-muted);
+    --bs-btn-disabled-border-color: var(--bf-muted);
+    font-weight: 500;
+    white-space: nowrap;
+
+    &:hover {
+        opacity: 0.88;
+    }
+}
+
+// A book's mark: its title's first letter as a cinnabar capital, the way Georgian
+// manuscripts rubricated their openings
+.bf-initial {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--bf-line);
+    border-radius: 6px;
+    background: var(--bf-surface);
+    color: var(--bf-cinnabar);
+    font: 700 30px/1 var(--bf-font-display);
+}
+
+.btn-sm {
+    min-height: var(--bf-control-sm);
+}
+
+// Fields: the same two heights as buttons (text boxes that grow are left to grow)
+.form-control:not(textarea),
+.form-select {
+    min-height: var(--bf-control);
+}
+
+.form-control-sm:not(textarea),
+.form-select-sm {
+    min-height: var(--bf-control-sm);
 }

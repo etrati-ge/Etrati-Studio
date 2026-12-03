@@ -1,0 +1,265 @@
+// The rights check: questions on a sheet, the verdict beside them
+
+.bf-back {
+    display: inline-block;
+    margin-bottom: 14px;
+    color: var(--bf-muted);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.bf-rights-head {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.bf-rights-title {
+    margin: 0 0 4px;
+    font: 700 30px/1.2 var(--bf-font-display);
+}
+
+.bf-rights-lede {
+    max-width: 66ch;
+    margin: 0 0 22px;
+    color: var(--bf-muted);
+}
+
+// The verdict across the top, the questions under it
+.bf-rights-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.bf-sheet {
+    padding: 22px 24px;
+    border: 1px solid var(--bf-line);
+    border-radius: 10px;
+    background: var(--bf-surface);
+
+    @media (max-width: 600px) {
+        padding: 16px;
+    }
+}
+
+.bf-q {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0 10px;
+    border-top: 1px solid var(--bf-line-soft);
+
+    &:first-child {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    small {
+        display: block;
+        color: var(--bf-muted);
+        font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+}
+
+.bf-year {
+    width: 110px;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+// Where an answer was found, under its question
+.bf-q-source {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    padding-bottom: 12px;
+
+    label {
+        color: var(--bf-muted);
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+}
+
+.bf-yesno button {
+    min-width: 64px;
+}
+
+.bf-rights-label {
+    display: block;
+    margin: 16px 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+// Notes: as tall as the room left in the sheet (desktop), never resized by hand
+.bf-rights-note {
+    resize: none;
+}
+
+.bf-rights-saved {
+    margin: 10px 0 0;
+    color: var(--bf-muted);
+    font-size: 12px;
+
+    &.error {
+        color: var(--bf-cinnabar);
+    }
+}
+
+// The verdict, in its pigment: verdigris free, cinnabar not free, ochre unclear
+.bf-verdict {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border: 1px solid var(--bf-line);
+    border-radius: 10px;
+    background: var(--bf-surface);
+
+    b {
+        display: block;
+        margin-bottom: 4px;
+        font: 700 20px var(--bf-font-display);
+    }
+
+    p {
+        margin: 0;
+    }
+
+    &.none b {
+        color: var(--bf-muted);
+    }
+
+    &.free {
+        border-color: var(--bf-verdigris);
+        background: var(--bf-verdigris-wash);
+
+        b {
+            color: var(--bf-verdigris);
+        }
+    }
+
+    &.not_free {
+        border-color: var(--bf-cinnabar);
+        background: var(--bf-cinnabar-wash);
+
+        b {
+            color: var(--bf-cinnabar);
+        }
+    }
+
+    &.unclear {
+        border-color: var(--bf-ochre);
+        background: var(--bf-ochre-wash);
+
+        b {
+            color: var(--bf-ochre);
+        }
+    }
+}
+
+.bf-reasons {
+    margin: 8px 0 0;
+    padding-left: 1.1em;
+    font-size: 14px;
+}
+
+// The decision beside its reason, both on one line
+.bf-decide {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
+    align-items: end;
+    margin-top: 12px;
+    padding-top: 4px;
+    border-top: 1px solid var(--bf-line);
+
+    .bf-rights-label {
+        margin-top: 8px;
+    }
+
+    // As tall as the toggle beside it
+    textarea {
+        height: var(--bf-control);
+        min-height: var(--bf-control);
+    }
+
+    @media (max-width: 600px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.bf-verdict-main {
+    flex: 1 1 420px;
+    min-width: 0;
+}
+
+// At the verdict's right: how the reading is going, and the way on
+.bf-rights-reading {
+    color: var(--bf-muted);
+    font-size: 14px;
+    text-align: right;
+
+    @media (max-width: 600px) {
+        text-align: left;
+    }
+}
+
+// The rights line in the editor's details: the value, and the way to the check
+.bf-rights-field {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--bf-line);
+    border-radius: 6px;
+    background: var(--bf-surface-2);
+    font-size: 14px;
+}
+
+// Desktops: the page fills the window, its two columns reaching the bottom together
+@media (min-width: 901px) {
+    .bf-rights {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    .bf-rights-grid {
+        flex: 1;
+    }
+
+    // The questions take the room left under the verdict.
+    .bf-rights-grid > .bf-sheet {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    // Only the Notes box fills the sheet; Why stays its own height in the verdict.
+    #bf-rights-note {
+        flex: 1;
+        min-height: 80px;
+    }
+}
